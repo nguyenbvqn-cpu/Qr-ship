@@ -53,4 +53,11 @@ G("0900000001\n1 luộc 55m\n1 trộn 65k\nĐơn này phải là 120k tiền đ�
 G("0900000001\n2 bé 55m", 110000, "11. '2 bé 55m' = 2 × 55k");
 G("0900000001\n1 hộp to\nĐi thẳng 50m rẽ trái", 100000, "11. '50m' trong địa chỉ không tính tiền");
 G("0900000001\n1 hộp to, nhà cách 50m", 100000, "11. '1 hộp to, nhà cách 50m': 50m không phải giá");
+// nước chấm xin thêm không tính tiền
+G("090 0000001\nTên A\n1 trộn 65k\n1 lắc 55k\nXin 1 chấm bé", 120000, "12. 'Xin 1 chấm bé' không tính (trước ra 175k): 65k + 55k = 120k");
+G("0900000001\n1 trộn\n1 lắc\nxin 2 cham be", 120000, "12. không dấu 'cham be' cũng không tính");
+G("0900000001\n1 hộp to\n1 chấm 5k", 105000, "12. chấm có ghi giá thì vẫn tính");
+G("0900000001\n1 bé", 55000, "12. '1 bé' không có chữ chấm vẫn 55k");
+G("0900000001\n1 bé chấm muối", 55000, "12. '1 bé chấm muối' là món bé (chấm đứng sau) vẫn 55k");
+G("0900000001\n1 trộn\nxin 1 nước chấm bé", 65000, "12. 'xin 1 nước chấm bé' không tính");
 console.log(fail ? fail + " lỗi" : "Tất cả OK"); process.exit(fail ? 1 : 0);

@@ -69,5 +69,11 @@ ok(c3.end === c3.now && m.net === 240000 + 360003 + 120000 + 120000 - 1000000, "
   boot({ ship_orders: JSON.stringify(os) });
   els.btnMoney.onclick();
   ok(els.sumBody.innerHTML.includes("<td>−760k</td>") && els.sumBody.innerHTML.includes("đầu ngày 0"), "5. chưa nhập đầu ngày: −760k, ghi rõ đầu ngày 0");
+  // bảng đếm tờ: ô nhập xếp theo cột để Enter/"Tiếp" trên Android nhảy xuống dòng dưới cùng cột
+  const order = [...els.denBody.innerHTML.matchAll(/data-den="([^"]+)"/g)].map(m => m[1]).join(" ");
+  ok(order === "cs:500 cs:200 cs:100 cs:50 cs:20 cs:10 cs:5 ce:500 ce:200 ce:100 ce:50 ce:20 ce:10 ce:5", "6. ô đếm tờ xếp theo cột: " + order);
+  ok(/style="grid-row:2;grid-column:3" inputmode="numeric" enterkeyhint="next" data-den="ce:500"/.test(els.denBody.innerHTML), "6. ô cuối ngày 500k vẫn hiện ở dòng 500k, cột cuối ngày");
+  ok(typeof els.denBody._h.keydown === "function", "6. có xử lý phím Enter");
+  ok((els.denBody.innerHTML.match(/enterkeyhint="done"/g) || []).length === 2 && /enterkeyhint="done" data-den="cs:5"/.test(els.denBody.innerHTML) && /enterkeyhint="done" data-den="ce:5"/.test(els.denBody.innerHTML), "6. ô 5k cuối mỗi cột là \"Xong\", không nhảy sang cột khác");
   console.log(fail ? fail + " lỗi" : "Tất cả OK"); process.exit(fail ? 1 : 0);
 })();

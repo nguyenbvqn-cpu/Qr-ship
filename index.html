@@ -91,13 +91,13 @@ button.tm{background:#fff0d6;color:#8a4b00;font-weight:600}
 #dupOv .sheet{background:#fff;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:14px}
 #monOv{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:25;display:flex;align-items:flex-end;justify-content:center}
 #monOv .sheet{background:#fff;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:14px;max-height:92vh;overflow:auto}
-.den{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}
-.den th{font-size:13px;font-weight:600;padding:4px;text-align:center}
-.den th small{font-weight:400}
-.den td{padding:3px 4px;text-align:center}
-.den td:first-child{text-align:left;font-weight:700}
+.den{display:grid;grid-template-columns:4.2em 1fr 1fr;gap:6px 8px;align-items:center;margin-top:8px;font-size:15px}
+.den .dh{font-size:13px;font-weight:600;text-align:center}
+.den .dh small{font-weight:400}
+.den .dl{font-weight:700}
 .den input{width:100%;text-align:center;font-size:17px;font-weight:600;padding:8px 4px}
-.den tfoot td{font-weight:700;color:#0b7a43;padding-top:8px;font-size:16px}
+.den .dt{font-weight:700;color:#0b7a43;padding-top:2px;font-size:16px;text-align:center}
+.den .dt.dl{text-align:left}
 .mrow{display:flex;align-items:center;gap:8px;margin-top:8px}
 .mrow label{flex:1;margin:0;font-size:15px;color:inherit}
 .mrow input{flex:0 0 46%;text-align:right;font-size:17px;font-weight:600}
@@ -249,12 +249,9 @@ if(!hasToken())document.documentElement.classList.add("locked");
   <div class="row shd" style="align-items:center"><b style="font-size:18px" id="monTitle">Tổng kết hôm nay</b><button id="monClose" style="flex:0 0 auto">✕</button></div>
   <div id="sumBody"></div>
   <b class="msec">💵 Tiền được hưởng</b>
-  <table class="den">
-    <thead><tr><th>Mệnh giá</th><th>Đầu ngày<br><small>số tờ</small></th><th>Cuối ngày<br><small>số tờ</small></th></tr></thead>
-    <tbody id="denBody"></tbody>
-    <tfoot><tr><td>Tổng</td><td id="denS">0</td><td id="denE">0</td></tr></tfoot>
-  </table>
+  <div class="den" id="denBody"></div>
   <p class="muted" id="csHint" style="margin:4px 0 0"></p>
+  <button id="csBtn" class="hidden" style="margin-top:6px;width:100%"></button>
   <div class="mrow"><label>Tiền nợ</label><input id="mDebt" inputmode="text" placeholder="0"></div>
   <div class="mrow"><label>Tiền bỏ ra mua đồ</label><input id="mBuy" inputmode="text" placeholder="vd 300,150"></div>
   <div class="mrow"><label>Cộng/trừ TK QR</label><button class="pm" data-pm="mAq">±</button><input id="mAq" inputmode="text" placeholder="vd 165,645"></div>
@@ -342,8 +339,12 @@ function plainVN(s){return String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").rep
    nhưng chữ có dấu khác ("bè", "cây", "mẹ") không bị hiểu nhầm thành "bé", "cay", "me" */
 function plainWords(t){return t.replace(/[\p{L}\p{M}]+/gu,w=>/^[A-Za-z]+$/.test(w)?w:"#")}
 setCatalog(CATALOG_DEFAULT);
+/* "xin 1 chấm bé" = xin thêm nước chấm, không tính tiền (người dùng yêu cầu). Chỉ khi món BẮT ĐẦU bằng "chấm"
+   ("1 bé chấm muối" vẫn là 1 bé 55k); ghi giá rõ ("1 chấm 5k") thì vẫn tính */
+const FREE_RE=/^\s*(?:nước\s+|nuoc\s+|hũ\s+|hu\s+|lọ\s+|lo\s+|túi\s+|tui\s+)?(?:chấm|cham)(?![\p{L}\p{M}])/iu;
 function catalogPrice(seg){
   const t=seg.normalize("NFC"),p=plainWords(t);
+  if(FREE_RE.test(t))return 0;
   for(const c of CATALOG)if(c.re.test(t)||c.rp.test(p))return c.price;
   return 0;
 }
@@ -838,14 +839,49 @@ function parseSigned(t){
 }
 const sgn=n=>(n<0?"−":"+")+mk(Math.abs(n));
 const DENOMS=[500,200,100,50,20,10,5];
-$("denBody").innerHTML=DENOMS.map(d=>'<tr><td>'+d+'k</td><td><input inputmode="numeric" data-den="cs:'+d+'" placeholder="0"></td><td><input inputmode="numeric" data-den="ce:'+d+'" placeholder="0"></td></tr>').join("");
+/* Bảng đếm tờ là lưới; ô nhập xếp trong mã theo CỘT (hết cột đầu ngày rồi tới cột cuối ngày) để phím Enter/"Tiếp"
+   trên bàn phím Android nhảy xuống dòng dưới cùng cột (người dùng yêu cầu); vị trí hiển thị đặt bằng grid-row/column */
+{
+  const at=(r,c)=>' style="grid-row:'+r+';grid-column:'+c+'"';
+  const col=(side,c)=>DENOMS.map((d,i)=>'<input'+at(i+2,c)+' inputmode="numeric" enterkeyhint="'+(i<DENOMS.length-1?"next":"done")+'" data-den="'+side+":"+d+'" placeholder="0">').join("");
+  $("denBody").innerHTML='<div class="dh"'+at(1,1)+'>Mệnh giá</div><div class="dh"'+at(1,2)+'>Đầu ngày<br><small>số tờ</small></div><div class="dh"'+at(1,3)+'>Cuối ngày<br><small>số tờ</small></div>'+
+    DENOMS.map((d,i)=>'<div class="dl"'+at(i+2,1)+'>'+d+'k</div>').join("")+col("cs",2)+col("ce",3)+
+    '<div class="dt dl"'+at(9,1)+'>Tổng</div><div class="dt" id="denS"'+at(9,2)+'>0</div><div class="dt" id="denE"'+at(9,3)+'>0</div>';
+}
+/* Enter: xuống dòng dưới cùng cột. Ô cuối cột (5k) không sang cột khác (người dùng yêu cầu): phím là "Xong"
+   (enterkeyhint="done") và đóng bàn phím */
+$("denBody").addEventListener("keydown",e=>{
+  if(e.key!=="Enter"||!e.target.dataset.den)return;
+  e.preventDefault();
+  const all=[...document.querySelectorAll("[data-den]")],nx=all[all.indexOf(e.target)+1];
+  if(nx&&nx.dataset.den.split(":")[0]===e.target.dataset.den.split(":")[0])nx.focus();else e.target.blur();
+});
 const denSum=o=>DENOMS.reduce((a,d)=>a+(parseInt((o||{})[d],10)||0)*d*1000,0);
 $("denBody").addEventListener("input",e=>{
   const k=e.target.dataset.den;if(!k)return;const [side,d]=k.split(":");
   money[side]=money[side]||{};money[side][d]=e.target.value.replace(/\D/g,"");
-  if(side==="cs"){money.csManual=true;delete money.csFrom}  /* tự sửa đầu ngày: thôi lấy tự động */
+  /* tự sửa đầu ngày: thôi lấy tự động; nhớ số vừa nhập (csMine) để quay lại được sau khi bấm "Lấy lại số hôm qua" */
+  if(side==="cs"){money.csManual=true;delete money.csFrom;money.csMine=Object.assign({},money.cs)}
   store("ship_money",money);paintMoney();
+  if(side==="cs")paintCs();
 });
+/* Đầu ngày: chuyển qua lại giữa số tự lấy từ cuối ngày trước và số người dùng vừa nhập (người dùng yêu cầu) */
+const csSame=(a,b)=>DENOMS.every(d=>(+((a||{})[d])||0)===(+((b||{})[d])||0));
+const ddmm=d=>(+d.slice(8))+"/"+(+d.slice(5,7));
+function paintCs(fill){
+  const p=prevEnd(money.day||today()),b=$("csBtn");
+  $("csHint").textContent=money.csFrom?"Đầu ngày tự lấy từ cuối ngày "+ddmm(money.csFrom)+". Đếm lại thấy khác thì sửa trực tiếp.":"";
+  let t="";
+  if(money.csManual&&p&&!csSame(money.cs,p.ce))t="↺ Lấy lại số cuối ngày "+ddmm(p.day)+" ("+mk(denSum(p.ce))+")";
+  else if(!money.csManual&&money.csMine&&!csSame(money.cs,money.csMine))t="↩ Dùng lại số vừa nhập ("+mk(denSum(money.csMine))+")";
+  b.textContent=t;b.classList.toggle("hidden",!t);
+  if(fill)document.querySelectorAll('[data-den^="cs:"]').forEach(el=>{el.value=((money.cs||{})[el.dataset.den.slice(3)])||""});
+}
+$("csBtn").onclick=()=>{
+  if(money.csManual){money.csManual=false;money.cs={};delete money.csFrom;carryStart()}
+  else{money.cs=Object.assign({},money.csMine);money.csManual=true;delete money.csFrom}
+  store("ship_money",money);paintCs(true);paintMoney();
+};
 /* Đầu ngày = số tờ cuối ngày của ngày gần nhất trước đó có đếm cuối ngày. Không cần "chốt số":
    còn tự lấy (cập nhật theo nếu sửa cuối ngày hôm trước) cho tới khi người dùng tự sửa cột đầu ngày.
    Bảng đã nhập tay từ trước (có số, không có csFrom) thì giữ nguyên. */
@@ -901,7 +937,7 @@ $("btnMoney").onclick=()=>{
   archiveOld();
   if(money.day!==today())money={day:today(),cs:{},ce:{},debt:"",buy:"",wq:"",ws:"",adjQ:"",adjS:""};
   carryStart();
-  $("csHint").textContent=money.csFrom?"Đầu ngày tự lấy từ cuối ngày "+(+money.csFrom.slice(8))+"/"+(+money.csFrom.slice(5,7))+". Đếm lại thấy khác thì sửa trực tiếp.":"";
+  paintCs();
   Object.keys(MF).forEach(k=>$(MF[k]).value=money[k]||"");
   document.querySelectorAll("[data-den]").forEach(el=>{const [side,d]=el.dataset.den.split(":");el.value=((money[side]||{})[d])||""});
   $("wdBox").classList.toggle("hidden",!(money.wq||money.ws));

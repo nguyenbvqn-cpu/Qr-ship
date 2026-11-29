@@ -70,4 +70,24 @@ boot({});
 els.btnMoney.onclick();
 ok(ev("JSON.stringify(money.cs)") === "{}" && els.csHint.textContent === "", "7. không có ngày trước -> để trống");
 
+// 8. Đầu ngày: sửa tay rồi quay lại số hôm qua, rồi quay lại số vừa nhập (nút csBtn)
+boot({ ship_hist: JSON.stringify({ [Y]: { orders: [], money: M(Y, {}, { 500: "2", 100: "3" }) } }) });
+els.btnMoney.onclick();
+ok(els.csBtn.classList.contains("hidden"), "8. đang lấy số hôm qua, chưa sửa: không có nút");
+typeCs(500, "4"); typeCs(50, "1");
+ok(ev("calcMoney().v.start") === 2350000, "8. sửa tay: 500k×4, 100k×3, 50k×1 = 2.350k");
+ok(!els.csBtn.classList.contains("hidden") && els.csBtn.textContent.endsWith("(1.300k)") && /Lấy lại số cuối ngày/.test(els.csBtn.textContent), "8. hiện nút lấy lại số hôm qua: " + els.csBtn.textContent);
+els.csBtn.onclick();
+ok(ev("JSON.stringify(money.cs)") === JSON.stringify({ 500: "2", 100: "3" }) && ev("money.csFrom") === Y && !ev("money.csManual"), "8. bấm: về số hôm qua 1.300k, lại tự lấy");
+ok(/tự lấy từ cuối ngày/.test(els.csHint.textContent), "8. ghi chú tự lấy hiện lại");
+ok(els.csBtn.textContent === "↩ Dùng lại số vừa nhập (2.350k)", "8. nút đổi thành dùng lại số vừa nhập: " + els.csBtn.textContent);
+els.btnMoney.onclick();
+ok(/Dùng lại số vừa nhập/.test(els.csBtn.textContent), "8. đóng mở lại 💰 vẫn còn nút dùng lại số vừa nhập");
+els.csBtn.onclick();
+ok(ev("calcMoney().v.start") === 2350000 && ev("money.csManual") === true && ev("money.csFrom") === undefined, "8. bấm: về số vừa nhập 2.350k");
+ok(/Lấy lại số cuối ngày/.test(els.csBtn.textContent) && els.csHint.textContent === "", "8. nút lại thành lấy lại số hôm qua");
+ok(JSON.parse(store.ship_money).csMine[500] === "4", "8. số vừa nhập được lưu (đồng bộ được)");
+typeCs(500, "2"); typeCs(50, "");
+ok(els.csBtn.classList.contains("hidden"), "8. sửa tay mà trùng số hôm qua: không cần nút");
+
 console.log(fail ? fail + " lỗi" : "Tất cả OK"); process.exit(fail ? 1 : 0);
