@@ -342,8 +342,10 @@ setCatalog(CATALOG_DEFAULT);
 /* "xin 1 chấm bé" = xin thêm nước chấm, không tính tiền (người dùng yêu cầu). Chỉ khi món BẮT ĐẦU bằng "chấm"
    ("1 bé chấm muối" vẫn là 1 bé 55k); ghi giá rõ ("1 chấm 5k") thì vẫn tính */
 const FREE_RE=/^\s*(?:nước\s+|nuoc\s+|hũ\s+|hu\s+|lọ\s+|lo\s+|túi\s+|tui\s+)?(?:chấm|cham)(?![\p{L}\p{M}])/iu;
+/* "ruts xương" (gõ nhầm), "không xương", "xương" = rút xương (người dùng gặp "ruts xương lắc cóc" bị tính lắc cóc 55k) */
+const XUONG_RE=/(?<![\p{L}\p{M}])(?:(?:ruts|rust|rus|rút|rut|rụt|rứt|không|khong|ko)\s*)?(?:xương|xuong)(?![\p{L}\p{M}])/giu;
 function catalogPrice(seg){
-  const t=seg.normalize("NFC"),p=plainWords(t);
+  const t=seg.normalize("NFC").replace(XUONG_RE,"rút xương"),p=plainWords(t);
   if(FREE_RE.test(t))return 0;
   for(const c of CATALOG)if(c.re.test(t)||c.rp.test(p))return c.price;
   return 0;

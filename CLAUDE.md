@@ -34,6 +34,8 @@ Người dùng nói tiếng Việt, dùng chủ yếu trên điện thoại Andr
     "20k ship" = ship 20k, nhưng "100k ship 25k" thì 100k là tiền hàng.
   - Không ghi giá thì tra bảng giá (sửa được trong ⚙), dòng trên ưu tiên trước:
     bé/nhỏ 55k · sốt me/me 55k · rút xương/trộn 65k · ớt xanh/cay 75k · lắc/cóc 55k · mắm 55k · to 100k · luộc/thảo quả 100k.
+  - "ruts xương" (gõ nhầm), "không xương", "xương" đọc là "rút xương" (`XUONG_RE` trong `catalogPrice`, người dùng gặp
+    "ruts xương lắc cóc" bị tính lắc cóc 55k).
   - "Xin 1 chấm bé" = xin nước chấm, KHÔNG tính tiền (người dùng yêu cầu): `FREE_RE` trong `catalogPrice`, chỉ khi món bắt
     đầu bằng "chấm"/"nước chấm" ("1 bé chấm muối" vẫn 55k); ghi giá rõ ("1 chấm 5k") thì vẫn tính.
   - Không ghi cả số lượng lẫn giá ("Hộp to tới quán…", người dùng gặp ra 0): `bareItems` tính 1 món cho mỗi chữ

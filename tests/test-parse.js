@@ -60,4 +60,9 @@ G("0900000001\n1 hộp to\n1 chấm 5k", 105000, "12. chấm có ghi giá thì v
 G("0900000001\n1 bé", 55000, "12. '1 bé' không có chữ chấm vẫn 55k");
 G("0900000001\n1 bé chấm muối", 55000, "12. '1 bé chấm muối' là món bé (chấm đứng sau) vẫn 55k");
 G("0900000001\n1 trộn\nxin 1 nước chấm bé", 65000, "12. 'xin 1 nước chấm bé' không tính");
+// "ruts xương" gõ nhầm = rút xương
+G("Cho c 1 hộp chân gà ruts xương lắc cóc và 1 thảo quả bé. \nShip cc Phố A nhé 0900000001", 120000, "13. 'ruts xương lắc cóc' = rút xương 65k (trước 55k) + 'thảo quả bé' 55k = 120k");
+G("0900000001\n1 chân gà không xương", 65000, "13. 'không xương' = rút xương 65k");
+G("0900000001\n1 ruts xuong", 65000, "13. không dấu 'ruts xuong' = 65k");
+G("0900000001\n1 lắc cóc", 55000, "13. '1 lắc cóc' vẫn 55k");
 console.log(fail ? fail + " lỗi" : "Tất cả OK"); process.exit(fail ? 1 : 0);
