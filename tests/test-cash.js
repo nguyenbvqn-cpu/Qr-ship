@@ -75,5 +75,18 @@ ok(c3.end === c3.now && m.net === 240000 + 360003 + 120000 + 120000 - 1000000, "
   ok(/style="grid-row:2;grid-column:3" inputmode="numeric" enterkeyhint="next" data-den="ce:500"/.test(els.denBody.innerHTML), "6. ô cuối ngày 500k vẫn hiện ở dòng 500k, cột cuối ngày");
   ok(typeof els.denBody._h.keydown === "function", "6. có xử lý phím Enter");
   ok((els.denBody.innerHTML.match(/enterkeyhint="done"/g) || []).length === 2 && /enterkeyhint="done" data-den="cs:5"/.test(els.denBody.innerHTML) && /enterkeyhint="done" data-den="ce:5"/.test(els.denBody.innerHTML), "6. ô 5k cuối mỗi cột là \"Xong\", không nhảy sang cột khác");
+  // 7. phím "Tiếp" Android: Chrome tự chọn ô theo vị trí trên màn hình (cuối ngày 500k -> đầu ngày 200k)
+  let focused = "";
+  const inp = ["cs", "ce"].flatMap(s => [500, 200, 100, 50, 20, 10, 5].map(d => ({ dataset: { den: s + ":" + d }, focus() { focused = this.dataset.den } })));
+  const I = k => inp.find(x => x.dataset.den === k);
+  ctx.document.querySelectorAll = q => { const m = /data-den\^="(\w+):"/.exec(q); return m ? inp.filter(x => x.dataset.den.startsWith(m[1] + ":")) : inp };
+  els.denBody._h.focusin({ target: I("cs:200"), relatedTarget: I("ce:500") });
+  ok(focused === "ce:200", "7. Tiếp từ cuối ngày 500k (Chrome nhảy sang đầu ngày 200k) -> về cuối ngày 200k: " + focused);
+  focused = ""; els.denBody._h.focusin({ target: I("ce:500"), relatedTarget: I("cs:500") });
+  ok(focused === "cs:200", "7. Tiếp từ đầu ngày 500k -> đầu ngày 200k: " + focused);
+  focused = ""; els.denBody._h.focusin({ target: I("ce:100"), relatedTarget: I("ce:200") });
+  ok(focused === "", "7. đã cùng cột thì để nguyên");
+  focused = ""; els.denBody._h.pointerdown(); els.denBody._h.focusin({ target: I("cs:200"), relatedTarget: I("ce:500") });
+  ok(focused === "", "7. chạm tay sang cột kia thì để nguyên");
   console.log(fail ? fail + " lỗi" : "Tất cả OK"); process.exit(fail ? 1 : 0);
 })();

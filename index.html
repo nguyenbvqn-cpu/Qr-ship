@@ -369,6 +369,9 @@ function bareItems(text){
   });
   return sum;
 }
+/* số đứng ngay sau từ chỉ địa chỉ (cột 5, ngõ 6, số nhà 12, tầng 3…) là địa chỉ, không phải giá không ghi k.
+   Không đưa "to", "so", "lo", "nha" không dấu vào vì dễ nhầm với "hộp to", "ok nha" */
+const ADDR_NUM_RE=/(?<![\p{L}\p{M}])(?:cột|cot|ngõ|ngo|ngách|ngach|hẻm|hem|kiệt|kiet|số|nhà|phố|pho|tầng|tang|phòng|phong|lô|tổ|xóm|xom|thôn|thon|km|đường|duong|tòa|toa|chung cư|cc|block|kios|ki ốt)\s*$/iu;
 function parseOrder(text,defShip){
   if(defShip===undefined)defShip=SHIP_DEF;
   let phone="",rest=text;
@@ -396,7 +399,8 @@ function parseOrder(text,defShip){
     // "1 luộc 55m": "m" là gõ nhầm của "k" (cạnh nhau trên bàn phím), chỉ tính ở dòng số lượng và cuối dòng,
     // để "cách 50m" trong địa chỉ không bị tính tiền
     if(unit==="m"){if(qtyLine&&!thou&&v>=5&&v<1000&&/^\s*$/.test(after))v*=1000;else continue}
-    if(!unit&&!thou&&v>=5&&v<1000&&!/^\s*[\/\-]/.test(after)&&/^\s*$/.test(after)&&(qtyLine||kw))v*=1000; // giá không ghi k
+    // giá không ghi k; trừ số trong địa chỉ ("Ship cho c đến ngõ 6 phố A cột 5" không phải 5k)
+    if(!unit&&!thou&&v>=5&&v<1000&&!/^\s*[\/\-]/.test(after)&&/^\s*$/.test(after)&&(qtyLine||kw)&&!ADDR_NUM_RE.test(rest.slice(lineStart,idx)))v*=1000;
     if(v<1000||v>1e8)continue;
     // "20k ship" = ship 20k; nhưng "100k ship 25k" thì 100k là tiền hàng
     const isShip=/ship|vận chuyển|van chuyen|phí/i.test(shipBefore)||/^\s*(ship|vận chuyển)(?!\s*[:=]?\s*\d)/i.test(after);
@@ -841,8 +845,8 @@ function parseSigned(t){
 }
 const sgn=n=>(n<0?"−":"+")+mk(Math.abs(n));
 const DENOMS=[500,200,100,50,20,10,5];
-/* Bảng đếm tờ là lưới; ô nhập xếp trong mã theo CỘT (hết cột đầu ngày rồi tới cột cuối ngày) để phím Enter/"Tiếp"
-   trên bàn phím Android nhảy xuống dòng dưới cùng cột (người dùng yêu cầu); vị trí hiển thị đặt bằng grid-row/column */
+/* Bảng đếm tờ là lưới; ô nhập xếp trong mã theo CỘT (hết cột đầu ngày rồi tới cột cuối ngày) để Enter/Tab đi xuống
+   dòng dưới cùng cột (người dùng yêu cầu); vị trí hiển thị đặt bằng grid-row/column. Phím "Tiếp" Android: xem focusin */
 {
   const at=(r,c)=>' style="grid-row:'+r+';grid-column:'+c+'"';
   const col=(side,c)=>DENOMS.map((d,i)=>'<input'+at(i+2,c)+' inputmode="numeric" enterkeyhint="'+(i<DENOMS.length-1?"next":"done")+'" data-den="'+side+":"+d+'" placeholder="0">').join("");
@@ -853,10 +857,25 @@ const DENOMS=[500,200,100,50,20,10,5];
 /* Enter: xuống dòng dưới cùng cột. Ô cuối cột (5k) không sang cột khác (người dùng yêu cầu): phím là "Xong"
    (enterkeyhint="done") và đóng bàn phím */
 $("denBody").addEventListener("keydown",e=>{
+  if(e.key==="Tab")denTap=Date.now();
   if(e.key!=="Enter"||!e.target.dataset.den)return;
   e.preventDefault();
   const all=[...document.querySelectorAll("[data-den]")],nx=all[all.indexOf(e.target)+1];
   if(nx&&nx.dataset.den.split(":")[0]===e.target.dataset.den.split(":")[0])nx.focus();else e.target.blur();
+});
+/* Phím "Tiếp" của bàn phím Android không gửi Enter: Chrome tự chuyển ô theo vị trí trên màn hình (trái→phải rồi
+   xuống dòng), nên từ ô cuối ngày 500k nó nhảy sang ô đầu ngày 200k. Ô mới được chọn không do chạm tay (hay phím Tab)
+   mà khác cột với ô vừa rời -> chuyển sang ô ngay dưới, cùng cột với ô vừa rời (người dùng yêu cầu) */
+let denTap=0,denFix=false;
+$("denBody").addEventListener("pointerdown",()=>{denTap=Date.now()});
+$("denBody").addEventListener("pointerup",()=>{denTap=Date.now()});
+$("denBody").addEventListener("focusin",e=>{
+  const to=e.target,from=e.relatedTarget,side=k=>k.split(":")[0];
+  if(denFix||Date.now()-denTap<1000||!to.dataset||!to.dataset.den||!from||!from.dataset||!from.dataset.den)return;
+  if(side(to.dataset.den)===side(from.dataset.den))return;
+  const all=[...document.querySelectorAll('[data-den^="'+side(from.dataset.den)+':"]')],nx=all[all.indexOf(from)+1];
+  if(!nx)return;
+  denFix=true;try{nx.focus()}finally{denFix=false}
 });
 const denSum=o=>DENOMS.reduce((a,d)=>a+(parseInt((o||{})[d],10)||0)*d*1000,0);
 $("denBody").addEventListener("input",e=>{

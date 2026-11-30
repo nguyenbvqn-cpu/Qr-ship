@@ -65,4 +65,11 @@ G("Cho c 1 hộp chân gà ruts xương lắc cóc và 1 thảo quả bé. \nShi
 G("0900000001\n1 chân gà không xương", 65000, "13. 'không xương' = rút xương 65k");
 G("0900000001\n1 ruts xuong", 65000, "13. không dấu 'ruts xuong' = 65k");
 G("0900000001\n1 lắc cóc", 55000, "13. '1 lắc cóc' vẫn 55k");
+// số trong địa chỉ không phải giá không ghi k
+G("0900000001\n7h\nShip cho c đến ngõ 6 phố A cột 5\n2 trộn 65k", 130000, "14. 'Ship cho c đến … cột 5' + '2 trộn 65k' = 130k (trước ra 135k)");
+G("0900000001\n6 phố A cột 5\n2 trộn 65k", 130000, "14. dòng địa chỉ bắt đầu bằng số '6 phố A cột 5' không tính");
+G("0900000001\nship tới số nhà 12\n1 bé", 55000, "14. 'ship tới số nhà 12' không tính");
+G("0900000001\n1 hộp to 100", 100000, "14. '1 hộp to 100' vẫn 100k");
+G("0900000001\n2 bé 55", 110000, "14. '2 bé 55' vẫn 2 × 55k");
+G("0900000001\ntổng 150", 130000, "14. 'tổng 150' vẫn là tổng khách trả 150k");
 console.log(fail ? fail + " lỗi" : "Tất cả OK"); process.exit(fail ? 1 : 0);

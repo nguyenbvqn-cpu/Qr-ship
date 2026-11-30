@@ -36,6 +36,8 @@ Người dùng nói tiếng Việt, dùng chủ yếu trên điện thoại Andr
     bé/nhỏ 55k · sốt me/me 55k · rút xương/trộn 65k · ớt xanh/cay 75k · lắc/cóc 55k · mắm 55k · to 100k · luộc/thảo quả 100k.
   - "ruts xương" (gõ nhầm), "không xương", "xương" đọc là "rút xương" (`XUONG_RE` trong `catalogPrice`, người dùng gặp
     "ruts xương lắc cóc" bị tính lắc cóc 55k).
+  - Số ngay sau từ chỉ địa chỉ (cột, ngõ, ngách, số, nhà, phố, tầng, phòng…: `ADDR_NUM_RE`) không bao giờ là giá
+    không ghi k (người dùng gặp "Ship cho c đến ngõ 6 phố X cột 5" bị cộng 5k vì dòng có chữ "ship").
   - "Xin 1 chấm bé" = xin nước chấm, KHÔNG tính tiền (người dùng yêu cầu): `FREE_RE` trong `catalogPrice`, chỉ khi món bắt
     đầu bằng "chấm"/"nước chấm" ("1 bé chấm muối" vẫn 55k); ghi giá rõ ("1 chấm 5k") thì vẫn tính.
   - Không ghi cả số lượng lẫn giá ("Hộp to tới quán…", người dùng gặp ra 0): `bareItems` tính 1 món cho mỗi chữ
@@ -58,8 +60,8 @@ Người dùng nói tiếng Việt, dùng chủ yếu trên điện thoại Andr
   "Alo" không chép. Mọi thông báo tắt khi rời app (`visibilitychange` hidden) hoặc khi chạm vào nó.
 - Tab SMS: dán biến động số dư → khớp theo SĐT hoặc tên người chuyển (chữ IN HOA), rồi theo số tiền; trùng số tiền thì cho chọn.
 - Dán đơn trùng (SĐT hoặc nội dung) → hỏi xác nhận. Thu QR xong → về tab Mới.
-- 💰 Tiền: đếm số tờ 500k…5k đầu/cuối ngày. Bảng đếm là lưới CSS (`.den`), ô nhập xếp trong mã theo CỘT để Enter/"Tiếp"
-  trên bàn phím Android nhảy xuống dòng dưới cùng cột (người dùng yêu cầu); ô cuối cột thì đóng bàn phím. Được hưởng = (cuối − đầu) + mua đồ − nợ + số dư TK QR + số dư TK SMS
+- 💰 Tiền: đếm số tờ 500k…5k đầu/cuối ngày. Bảng đếm là lưới CSS (`.den`), ô nhập xếp trong mã theo CỘT để Enter/Tab
+  nhảy xuống dòng dưới cùng cột (người dùng yêu cầu); ô cuối cột thì đóng bàn phím. Được hưởng = (cuối − đầu) + mua đồ − nợ + số dư TK QR + số dư TK SMS
   + SMS chưa ck; số dư TK QR = QR đã thu − rút QR + cộng/trừ QR; số dư TK SMS = SMS đã ck − rút SMS + cộng/trừ SMS
   (đúng tiền thật trong TK; người dùng yêu cầu: đã ck 810k + cộng 2.700k phải ra 3.510k). "SMS chưa ck" là dòng đỏ
   riêng ngay dưới, vẫn cộng vào được hưởng (tổng không đổi so với trước).
@@ -74,6 +76,9 @@ Người dùng nói tiếng Việt, dùng chủ yếu trên điện thoại Andr
   Sửa tay xong vẫn quay lại được (người dùng yêu cầu): nút `csBtn` "↺ Lấy lại số cuối ngày dd/mm (tổng)" về số tự lấy,
   rồi đổi thành "↩ Dùng lại số vừa nhập (tổng)" lấy lại số tự nhập (lưu ở `money.csMine`, cập nhật mỗi lần sửa cột đầu ngày).
   Ô 5k cuối mỗi cột là "Xong" (`enterkeyhint="done"`): Enter đóng bàn phím, không nhảy sang cột khác.
+  Phím "Tiếp" Android KHÔNG gửi Enter: Chrome tự chọn ô kế theo vị trí trên màn hình (cuối ngày 500k → đầu ngày 200k,
+  người dùng báo lỗi trên máy thật). Sửa bằng `focusin` trên `#denBody`: ô mới khác cột ô vừa rời mà không do chạm tay
+  (`pointerdown/pointerup` trong 1 giây, hoặc phím Tab) → chuyển sang ô ngay dưới cùng cột ô vừa rời.
 - 💰 dòng đầu tiên "💵 Tiền mặt đang có" (`cashNow`, người dùng yêu cầu: dòng "Tiền mặt (n đơn)" cộng đơn đã thu là sai
   với họ) = đầu ngày − tiền hàng MỌI đơn trong ngày (shipper trả tiền hàng trước, kể cả đơn chưa thu) + thu tiền mặt
   + rút − mua đồ + nợ. Có đếm cuối ngày thì thêm dòng "Đếm cuối ngày … chênh ±x / khớp". Dòng cũ đổi tên "Thu tiền mặt
