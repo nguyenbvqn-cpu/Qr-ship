@@ -22,8 +22,9 @@ Người dùng nói tiếng Việt, dùng chủ yếu trên điện thoại Andr
 - Phần còn lại: UI, localStorage, lịch sử, đồng bộ Supabase.
 - Thẻ đơn: ô nội dung (`.note.clamp`) hiện ~4 dòng rưỡi, vuốt trong ô để xem hết (người dùng yêu cầu, trước là cắt 2 dòng);
   `noteText` bỏ SĐT và dòng chỉ còn nhãn "Sdt:". Nút QR / SMS / Tiền mặt chỉ có icon, không có chữ (người dùng yêu cầu).
-- Cụm nút dưới màn hình `.dock` (người dùng yêu cầu cho dễ bấm): hàng trên 📋 Dán đơn / ✎ Nhập / 💰 Tổng tiền / 📅, hàng dưới
-  là các tab. Chỉ ⚙ còn ở header. Ô gõ đơn `#inBox` ở đầu trang (bàn phím Android che thanh dưới), mở ra thì `#inBar` ẩn đi;
+- Cụm nút dưới màn hình `.dock` (người dùng yêu cầu cho dễ bấm): hàng trên 📋 Dán đơn / ✎ Nhập / 📅 Lịch sử, hàng dưới
+  là các tab. 💰 Tổng là TAB riêng (`tab==="s"`, `#monPage` thay cho `#list`), KHÔNG làm hộp nổi (người dùng thấy khó tắt):
+  `setTab("s")` → `fillMoney` + `openMoney`; mở lại app thì về tab Mới. `render()` khi đang ở tab này điền lại ô, trừ ô đang gõ. Chỉ ⚙ còn ở header. Ô gõ đơn `#inBox` ở đầu trang (bàn phím Android che thanh dưới), mở ra thì `#inBar` ẩn đi;
   `main` chừa 132px dưới cùng cho cụm nút.
 - Danh sách đơn xếp TỪ DƯỚI LÊN (người dùng yêu cầu, dễ thao tác): `tabIdx()` và HTML giữ thứ tự cũ, `#list` dùng
   `column-reverse` nên đơn đầu nằm dưới cùng, đơn mới dán ở trên, đã thu lên trên cùng; thẻ tổng của tab (`#tabSum`)
@@ -77,7 +78,7 @@ Người dùng nói tiếng Việt, dùng chủ yếu trên điện thoại Andr
   (đúng tiền thật trong TK; người dùng yêu cầu: đã ck 810k + cộng 2.700k phải ra 3.510k). "SMS chưa ck" là dòng đỏ
   riêng ngay dưới, vẫn cộng vào được hưởng (tổng không đổi so với trước).
   Thẻ đầu tab SMS: "Đã ck x / tổng" chỉ cộng đơn; khi có cộng/trừ SMS hoặc rút SMS thì thêm dòng "Số dư TK SMS" = `balS`
-  (người dùng thấy "Đã ck" vẫn 810k nên hỏi). Đóng 💰 thì `render()` lại để dòng này cập nhật.
+  (người dùng thấy "Đã ck" vẫn 810k nên hỏi). Về tab SMS là dòng này cập nhật.
   Mọi ô tiền trong 💰 (nợ, mua đồ, rút, cộng/trừ) đọc bằng `parseSigned`: gõ được số âm ("-50k", "30k-10k"), ô cộng/trừ
   (`adjQ`, `adjS`) có nút ± đổi dấu vì bàn phím khó gõ "-". Dấu phẩy là CỘNG (người dùng yêu cầu): "165,645" = 165k + 645k,
   "-165,645" = trừ cả hai; "1,5tr" vẫn là 1,5 triệu; số có đuôi ",000" ("1,200,000") vẫn là một số.

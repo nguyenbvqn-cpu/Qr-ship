@@ -90,4 +90,14 @@ ok(JSON.parse(store.ship_money).csMine[500] === "4", "8. số vừa nhập đư�
 typeCs(500, "2"); typeCs(50, "");
 ok(els.csBtn.classList.contains("hidden"), "8. sửa tay mà trùng số hôm qua: không cần nút");
 
+// 9. đang mở tab 💰 mà đồng bộ vẽ lại: ô đang gõ dở không bị ghi đè, ô khác theo số mới
+ev('money.debt="70k";money.buy="30k"');
+els.mDebt.value = "7"; ctx.document.activeElement = els.mDebt;
+ev("render()");
+ok(els.mDebt.value === "7" && els.mBuy.value === "30k", "9. vẽ lại khi đang gõ: giữ ô đang gõ, cập nhật ô khác");
+ctx.document.activeElement = null;
+// 10. để tab 💰 mở qua nửa đêm: bảng tiền hôm qua vào lịch sử, không bị mất
+boot({ ship_money: JSON.stringify(M(Y, {}, { 500: "3" })) });
+ev("money=" + JSON.stringify(M(Y, {}, { 500: "3" })) + ";store('ship_money',money);tab='s';render()");
+ok(ev("money.day") === T && JSON.parse(store.ship_hist)[Y].money.ce[500] === "3" && ev("money.cs[500]") === "3", "10. qua ngày mới: cuối ngày hôm qua được cất và thành đầu ngày hôm nay");
 console.log(fail ? fail + " lỗi" : "Tất cả OK"); process.exit(fail ? 1 : 0);

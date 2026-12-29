@@ -77,8 +77,7 @@ button.big,a.btn.big{width:100%;padding:14px;font-size:17px;margin-top:8px}
 #inBar{display:contents}
 .dk button{flex:1 1 auto;padding:14px 4px;font-size:14px;font-weight:600;white-space:nowrap}
 #pasteBtn{flex-grow:2}
-#btnHist{flex:0 0 46px;font-size:18px;padding:10px 0}
-.tab{flex:1;padding:14px 2px;font-weight:600;background:#e6e8ec;font-size:14px}
+.tab{flex:1 1 auto;padding:14px 2px;font-weight:600;background:#e6e8ec;font-size:13.5px;white-space:nowrap}
 button.tm{background:#fff0d6;color:#8a4b00;font-weight:600}
 .tab.on{background:#0b7a43;color:#fff}
 .smrow button{padding:8px 4px;font-size:14px;white-space:nowrap}
@@ -101,10 +100,9 @@ button.tm{background:#fff0d6;color:#8a4b00;font-weight:600}
 #ov .nav button{flex:1;padding:14px}
 #dupOv{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:26;display:flex;align-items:flex-end;justify-content:center}
 #dupOv .sheet{background:#fff;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:14px}
-#monOv{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:25;display:flex;align-items:flex-end;justify-content:center}
-#monOv .sheet{background:#fff;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:14px;max-height:92vh;overflow:auto}
 /* đếm tờ: mỗi lần chỉ hiện một cột (Đầu ngày / Cuối ngày), mỗi dòng: mệnh giá, −, số tờ, +, thành tiền */
-#monSheet{overflow-anchor:none}
+/* 💰 là một tab riêng (người dùng yêu cầu, không làm hộp nổi vì khó tắt), mỗi phần một thẻ */
+#monPage .msec{margin:0 0 4px;padding:0;border:0}
 .dchk{min-height:1.4em}
 .dtabs{display:flex;gap:8px;margin-top:8px}
 .dtabs button{flex:1;padding:8px 6px;font-size:14px;line-height:1.35;border:2px solid transparent}
@@ -226,8 +224,8 @@ if(!hasToken())document.documentElement.classList.add("locked");
   </section>
 
   <div class="dock">
-  <div class="dk"><div id="inBar"><button class="blue" id="pasteBtn">📋 Dán đơn</button><button id="typeBtn">✎ Nhập</button></div><button id="btnMoney">💰 Tổng tiền</button><button id="btnHist" aria-label="Lịch sử">📅</button></div>
-  <div class="tabs"><button id="tabN" class="tab on">Mới</button><button id="tabQ" class="tab">QR</button><button id="tabM" class="tab">SMS</button><button id="tabT" class="tab">TM</button></div>
+  <div class="dk"><div id="inBar"><button class="blue" id="pasteBtn">📋 Dán đơn</button><button id="typeBtn">✎ Nhập</button></div><button id="btnHist">📅 Lịch sử</button></div>
+  <div class="tabs"><button id="tabN" class="tab on">Mới</button><button id="tabQ" class="tab">QR</button><button id="tabM" class="tab">SMS</button><button id="tabT" class="tab">TM</button><button id="btnMoney" class="tab">💰 Tổng</button></div>
   </div>
 
   <div class="topbar">
@@ -238,6 +236,41 @@ if(!hasToken())document.documentElement.classList.add("locked");
   <div class="gap"></div>
 
   <div id="list"></div>
+
+  <section id="monPage" class="hidden">
+    <div class="card">
+    <b class="msec" id="monTitle">Tổng kết hôm nay</b>
+    <div id="sumBody"></div>
+    </div>
+    <div class="card">
+    <b class="msec">🧮 Đếm tiền mặt (số tờ)</b>
+    <div class="dtabs" id="denTabs"><button id="denTabS" data-side="cs">Đầu ngày<b id="denS">0</b></button><button id="denTabE" data-side="ce">Cuối ngày<b id="denE">0</b></button></div>
+    <div class="den" id="denBody"></div>
+    <div id="csBox">
+      <p class="muted" id="csHint" style="margin:6px 0 0"></p>
+      <button id="csBtn" class="hidden" style="margin-top:6px;width:100%"></button>
+    </div>
+    <p class="dchk" id="denChk"></p>
+    </div>
+    <div class="card">
+    <b class="msec">✎ Nợ, mua đồ, cộng/trừ, rút</b>
+    <div class="mrow"><label>Tiền nợ</label><input id="mDebt" inputmode="text" placeholder="0"></div>
+    <div class="mrow"><label>Tiền bỏ ra mua đồ</label><input id="mBuy" inputmode="text" placeholder="vd 300,150"></div>
+    <div class="mrow"><label>Cộng/trừ TK QR</label><button class="pm" data-pm="mAq">±</button><input id="mAq" inputmode="text" placeholder="vd 165,645"></div>
+    <div class="mrow"><label>Cộng/trừ TK SMS</label><button class="pm" data-pm="mAs">±</button><input id="mAs" inputmode="text" placeholder="vd 165,645"></div>
+    <button class="big" id="wdBtn" style="margin-top:10px">🏧 Rút tiền</button>
+    <div id="wdBox" class="hidden">
+      <div class="mrow"><label>Rút từ tài khoản QR</label><input id="mWq" inputmode="text" placeholder="0"></div>
+      <div class="mrow"><label>Rút từ tài khoản SMS</label><input id="mWs" inputmode="text" placeholder="0"></div>
+    </div>
+    <p class="muted" style="margin:6px 0 0">Gõ nhiều khoản: 300k+150k hoặc 165,645. Bấm ± để thành số âm.</p>
+    </div>
+    <div class="card">
+    <b class="msec">💵 Tiền được hưởng</b>
+    <div id="monBody"></div>
+    <div class="row"><button class="primary big" id="sumCopy">Sao chép tổng</button><button class="primary big" id="monCopy">Sao chép tiền</button></div>
+  </div>
+  </section>
 
   <section class="card hidden" id="confBox">
     <b id="confTitle">Dán biến động số dư để xác nhận</b>
@@ -269,32 +302,6 @@ if(!hasToken())document.documentElement.classList.add("locked");
   <p id="dupBody" style="font-size:15px"></p>
   <div class="row" style="flex-wrap:wrap"><button class="danger big" id="dupAll">Vẫn thêm</button><button class="primary big" id="dupSkip">Bỏ đơn trùng</button></div>
   <button class="big" id="dupCancel">Hủy</button>
-</div></div>
-<div id="monOv" class="hidden"><div class="sheet" id="monSheet">
-  <div class="row shd" style="align-items:center"><b style="font-size:18px" id="monTitle">Tổng kết hôm nay</b><button id="monClose" style="flex:0 0 auto">✕</button></div>
-  <div id="sumBody"></div>
-  <b class="msec">🧮 Đếm tiền mặt (số tờ)</b>
-  <div class="dtabs" id="denTabs"><button id="denTabS" data-side="cs">Đầu ngày<b id="denS">0</b></button><button id="denTabE" data-side="ce">Cuối ngày<b id="denE">0</b></button></div>
-  <div class="den" id="denBody"></div>
-  <div id="csBox">
-    <p class="muted" id="csHint" style="margin:6px 0 0"></p>
-    <button id="csBtn" class="hidden" style="margin-top:6px;width:100%"></button>
-  </div>
-  <p class="dchk" id="denChk"></p>
-  <b class="msec">✎ Nợ, mua đồ, cộng/trừ, rút</b>
-  <div class="mrow"><label>Tiền nợ</label><input id="mDebt" inputmode="text" placeholder="0"></div>
-  <div class="mrow"><label>Tiền bỏ ra mua đồ</label><input id="mBuy" inputmode="text" placeholder="vd 300,150"></div>
-  <div class="mrow"><label>Cộng/trừ TK QR</label><button class="pm" data-pm="mAq">±</button><input id="mAq" inputmode="text" placeholder="vd 165,645"></div>
-  <div class="mrow"><label>Cộng/trừ TK SMS</label><button class="pm" data-pm="mAs">±</button><input id="mAs" inputmode="text" placeholder="vd 165,645"></div>
-  <button class="big" id="wdBtn" style="margin-top:10px">🏧 Rút tiền</button>
-  <div id="wdBox" class="hidden">
-    <div class="mrow"><label>Rút từ tài khoản QR</label><input id="mWq" inputmode="text" placeholder="0"></div>
-    <div class="mrow"><label>Rút từ tài khoản SMS</label><input id="mWs" inputmode="text" placeholder="0"></div>
-  </div>
-  <p class="muted" style="margin:6px 0 0">Gõ nhiều khoản: 300k+150k hoặc 165,645. Bấm ± để thành số âm.</p>
-  <b class="msec">💵 Tiền được hưởng</b>
-  <div id="monBody"></div>
-  <div class="row"><button class="primary big" id="sumCopy">Sao chép tổng</button><button class="primary big" id="monCopy">Sao chép tiền</button></div>
 </div></div>
 <div id="histOv" class="hidden"><div class="sheet">
   <div class="row shd" style="align-items:center"><button id="hPrev" style="flex:0 0 48px">‹</button><b id="hTitle" style="text-align:center;font-size:17px"></b><button id="hNext" style="flex:0 0 48px">›</button><button id="histClose" style="flex:0 0 48px">✕</button></div>
@@ -643,7 +650,11 @@ function badge(o){
   if(st==="q")return '<span class="badge">Đã hiện QR</span>';
   return '<span class="badge">Mới</span>';
 }
-function setTab(t){tab=t;store("ship_tab",t);$("res").innerHTML="";render();toEnd()}
+/* tab "s" = 💰 Tổng: không có đơn nào thuộc tab này (stageOf không bao giờ trả "s"), hiện #monPage thay cho danh sách */
+function setTab(t){
+  tab=t;store("ship_tab",t);$("res").innerHTML="";render();
+  if(t==="s"){openMoney();window.scrollTo(0,0)}else toEnd();
+}
 $("tabN").onclick=()=>setTab("n");
 $("tabQ").onclick=()=>setTab("q");
 $("tabM").onclick=()=>setTab("m");
@@ -668,6 +679,7 @@ function tabSummary(items){
 function tmSummary(items){const sum=items.reduce((a,x)=>a+msgAmountOf(x[0]),0);return '<div class="card"><b>Tiền mặt đã thu:</b> <span class="total" style="display:inline">'+mk(sum)+"</span> · "+items.length+" đơn</div>"}
 /* giữ khoảng cách tới ĐÁY trang khi vẽ lại: thu/xóa đơn dưới cùng thì đơn kế tụt xuống đúng chỗ, mở ⋯ thì thẻ nở lên trên */
 function render(){
+  if(tab==="s"){paintList();return}
   const r=document.documentElement,b=r.scrollHeight-window.scrollY;
   paintList();
   const y=r.scrollHeight-b;if(Math.abs(y-window.scrollY)>1)window.scrollTo(0,Math.max(0,y));
@@ -682,7 +694,10 @@ function paintList(){
   $("tabT").textContent="TM ("+ct+")";
   ["N","Q","M","T"].forEach(k=>$("tab"+k).classList.toggle("on",tab===k.toLowerCase()));
   $("confBox").classList.toggle("hidden",tab!=="m");
-  $("clearAll").classList.toggle("hidden",!orders.length);
+  const sum=tab==="s";
+  $("btnMoney").classList.toggle("on",sum);$("monPage").classList.toggle("hidden",!sum);$("list").classList.toggle("hidden",sum);
+  $("clearAll").classList.toggle("hidden",sum||!orders.length);
+  if(sum){$("tabSum").innerHTML="";$("list").innerHTML="";fillMoney();return}
   const items=tabIdx().map(i=>[orders[i],i]);
   $("tabSum").innerHTML=items.length?tabSummary(items):"";
   if(!items.length){
@@ -856,7 +871,7 @@ function openDay(D){
   if(!D||D>=realToday())D=null;
   if(D===WORKDAY)return;
   WORKDAY=D;loadDay();editing.clear();$("paste").value="";closeIn();
-  ["histOv","monOv","ov"].forEach(id=>$(id).classList.add("hidden"));
+  ["histOv","ov"].forEach(id=>$(id).classList.add("hidden"));
   paintDay();setTab("n");
   toast(D?"Đang nhập đơn cho "+dayName()+". Xong bấm “Về hôm nay”.":"✓ Đã về hôm nay.");
 }
@@ -975,9 +990,9 @@ function calcMoney(list,m){
 function paintMoney(){
   /* phần tổng ở trên có thể dài thêm (dòng "Đếm cuối ngày" hiện ra khi gõ số đầu tiên): cuộn bù để các ô đang nhập
      đứng yên, không thì lần chạm kế tiếp trúng nhầm dòng */
-  const sh=$("monSheet"),at=$("denTabs"),pos=()=>at.getBoundingClientRect?at.getBoundingClientRect().top:0,y0=pos();
+  const at=$("denTabs"),pos=()=>at.getBoundingClientRect?at.getBoundingClientRect().top:0,y0=pos();
   paintSum();  /* "Tiền mặt đang có" ở đầu bảng đổi theo số tờ, rút, mua đồ, nợ */
-  const dy=pos()-y0;if(dy)sh.scrollTop+=dy;
+  const dy=pos()-y0;if(dy)window.scrollBy(0,dy);
   const c0=calcMoney();$("denS").textContent=mk(c0.v.start);$("denE").textContent=mk(c0.v.end);
   document.querySelectorAll("[data-amt]").forEach(el=>{const [side,d]=el.dataset.amt.split(":"),n=parseInt((money[side]||{})[d],10)||0;el.textContent=n?mk(n*d*1000):""});
   {const k=cashNow(),ok=k.end===k.now;$("denChk").textContent=k.end?(ok?"✓ Khớp với tiền mặt đang có":"Tiền mặt đang có "+(k.now<0?"−":"")+mk(Math.abs(k.now))+" → "+k.diffTxt):"";$("denChk").style.color=ok?"#0b7a43":"#b42318"}
@@ -1002,20 +1017,23 @@ document.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{
   el.value=t.startsWith("-")||t.startsWith("−")?t.slice(1).trim():"-"+t.replace(/^\+\s*/,"");
   money[k]=el.value;store("ship_money",money);paintMoney();
 });
-$("btnMoney").onclick=()=>{
-  archiveOld();
-  if(money.day!==today())money={day:today(),cs:{},ce:{},debt:"",buy:"",wq:"",ws:"",adjQ:"",adjS:""};
+/* điền các ô ở tab 💰 theo dữ liệu hiện tại; đang gõ dở trong một ô thì không ghi đè ô đó (đồng bộ có thể vẽ lại bất cứ lúc nào) */
+function fillMoney(){
+  /* qua ngày mới: cất bảng tiền ngày cũ vào lịch sử trước khi mở bảng mới */
+  if(money.day!==today()){archiveOld();money={day:today(),cs:{},ce:{},debt:"",buy:"",wq:"",ws:"",adjQ:"",adjS:""}}
   carryStart();
   paintCs();
-  Object.keys(MF).forEach(k=>$(MF[k]).value=money[k]||"");
-  document.querySelectorAll("[data-den]").forEach(el=>{const [side,d]=el.dataset.den.split(":");el.value=((money[side]||{})[d])||""});
+  const put=(el,v)=>{if(el!==document.activeElement)el.value=v||""};
+  Object.keys(MF).forEach(k=>put($(MF[k]),money[k]));
+  document.querySelectorAll("[data-den]").forEach(el=>{const [side,d]=el.dataset.den.split(":");put(el,(money[side]||{})[d])});
+  paintMoney();
+}
+/* lúc vừa vào tab: đầu ngày có số rồi (tự lấy từ hôm trước) thì vào thẳng cuối ngày */
+function openMoney(){
   $("wdBox").classList.toggle("hidden",!(money.wq||money.ws));
-  showDen(denSum(money.cs)?"ce":"cs");  /* đầu ngày có số rồi (tự lấy từ hôm trước) thì vào thẳng cuối ngày */
-  paintMoney();$("monOv").classList.remove("hidden");
-};
-/* đóng 💰 thì vẽ lại danh sách (thẻ tab SMS có số dư TK SMS theo ô cộng/trừ, rút) */
-$("monClose").onclick=()=>{$("monOv").classList.add("hidden");render()};
-$("monOv").addEventListener("click",e=>{if(e.target.id==="monOv"){$("monOv").classList.add("hidden");render()}});
+  showDen(denSum(money.cs)?"ce":"cs");
+}
+$("btnMoney").onclick=()=>{archiveOld();setTab("s")};
 $("monCopy").onclick=async()=>{
   const c=calcMoney(),td=today();
   const t=["Tiền ngày "+(+td.slice(8))+"/"+(+td.slice(5,7)),

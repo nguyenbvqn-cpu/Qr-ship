@@ -81,7 +81,7 @@ boot({ ship_hist: JSON.stringify(hist), ship_orders: JSON.stringify([O(6, T, "09
   ok(!html.includes('id="btnSum"') && !html.includes('id="sumOv"') && html.includes("💰 Tổng tiền"), "5. bỏ nút 📊, nút 💰 thành Tổng tiền");
   els.btnMoney.onclick();
   const s = els.sumBody.innerHTML, m = els.monBody.innerHTML;
-  ok(!els.monOv.classList.contains("hidden"), "5. mở 💰");
+  ok(!els.monPage.classList.contains("hidden") && els.list.classList.contains("hidden") && els.btnMoney.classList.contains("on"), "5. mở tab 💰: hiện trang tiền thay cho danh sách");
   ok(s.includes("Tổng đã thu (1 đơn)") && s.includes("95k"), "5. phần tổng ở đầu: tổng đã thu 1 đơn 95k (75k+20k)");
   ok(s.includes("Tiền ship") && s.includes("+ 15k chưa thu") && s.includes("Chưa thu (1 đơn)"), "5. phần tổng vẫn ghi ship + chưa thu");
   ok(m.includes("Được hưởng"), "5. phần tiền được hưởng ở dưới");
@@ -91,7 +91,8 @@ boot({ ship_hist: JSON.stringify(hist), ship_orders: JSON.stringify([O(6, T, "09
   await els.monCopy.onclick(); ok(clip.startsWith("Tiền ngày") && clip.includes("ĐƯỢC HƯỞNG"), "5. Sao chép tiền");
 
   // 6. Mở ngày cũ: tiêu đề đổi
-  els.monOv.classList.add("hidden");
+  els.tabN.onclick();
+  ok(els.monPage.classList.contains("hidden") && !els.list.classList.contains("hidden") && !els.btnMoney.classList.contains("on"), "5. bấm tab Mới: rời tab 💰, danh sách hiện lại");
   vm.runInContext("openDay(" + JSON.stringify(Y) + ")", ctx);
   ok(els.monTitle.textContent === "Tổng kết ngày " + (+Y.slice(8)) + "/" + (+Y.slice(5, 7)), "6. mở ngày cũ: " + els.monTitle.textContent);
   els.btnMoney.onclick();
