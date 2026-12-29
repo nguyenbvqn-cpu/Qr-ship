@@ -6,7 +6,7 @@ function mkEl(id) {
   return { id, value: "", textContent: "", innerHTML: "", dataset: {}, style: {}, options: [],
     classList: { _s: new Set(), add(...c) { c.forEach(x => this._s.add(x)) }, remove(...c) { c.forEach(x => this._s.delete(x)) },
       toggle(c, f) { const on = f === undefined ? !this._s.has(c) : !!f; on ? this._s.add(c) : this._s.delete(c); return on }, contains(c) { return this._s.has(c) } },
-    addEventListener() {}, appendChild(c) { return c }, setAttribute() {}, querySelector() { return mkEl("q") }, querySelectorAll() { return [] }, closest() { return null }, focus() {}, scrollTo() {} };
+    addEventListener(t, f) { (this._h = this._h || {})[t] = f }, appendChild(c) { return c }, setAttribute() {}, querySelector() { return mkEl("q") }, querySelectorAll() { return [] }, closest() { return null }, focus() {}, scrollTo() {} };
 }
 const els = {}, d = new Date(), T = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const O = (id, msgAt, paid, extra) => Object.assign({ id, day: T, phone: "09000000" + id, goods: 50000, ship: 20000, msgSent: true, msgAt, paid, note: "n" + id }, extra || {});
@@ -35,4 +35,14 @@ ev("orders.find(o=>o.id===11).msgAt=9000");
 ok(ids().startsWith("14,12,11,"), "nhắn lại đơn 11 -> lên đầu nhóm đã ck: " + ids());
 ev("setTab('n')");
 ok(ids() === "21,22" && /data-a="up"/.test(els.list.innerHTML), "tab Mới: giữ thứ tự cũ, vẫn có ▲▼");
+{
+  // danh sách hiện từ dưới lên: đơn đầu (21) ở dưới cùng nên ▼ mờ, ▲ bấm được; bấm ▲ thì lên trên đơn 22
+  const c = els.list.innerHTML.split('class="card order').slice(1);
+  ok(/#list\{[^}]*column-reverse/.test(html) && html.indexOf('id="clearAll"') < html.indexOf('id="list"'), "danh sách xếp từ dưới lên, nút Xóa hết đơn ở trên");
+  ok(/data-a="up">/.test(c[0]) && /data-a="down" disabled>/.test(c[0]) && /data-a="up" disabled>/.test(c[1]) && /data-a="down">/.test(c[1]), "đơn dưới cùng chỉ lên được, đơn trên cùng chỉ xuống được");
+  const click = (a, i) => { const b = { dataset: { a }, closest: q => q === "[data-a]" ? b : { dataset: { i: String(i) } } }; els.list._h.click({ target: b }) };
+  const i21 = ev("orders.findIndex(o=>o.id===21)");
+  click("up", i21); ok(ids() === "22,21", "bấm ▲ ở đơn 21: lên trên đơn 22");
+  click("down", ev("orders.findIndex(o=>o.id===21)")); ok(ids() === "21,22", "bấm ▼: về chỗ cũ");
+}
 console.log(fail ? fail + " lỗi" : "Tất cả OK"); process.exit(fail ? 1 : 0);

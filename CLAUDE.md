@@ -24,7 +24,12 @@ Người dùng nói tiếng Việt, dùng chủ yếu trên điện thoại Andr
   `noteText` bỏ SĐT và dòng chỉ còn nhãn "Sdt:". Nút QR / SMS / Tiền mặt chỉ có icon, không có chữ (người dùng yêu cầu).
 - Cụm nút dưới màn hình `.dock` (người dùng yêu cầu cho dễ bấm): hàng trên 📋 Dán đơn / ✎ Nhập / 💰 Tổng tiền / 📅, hàng dưới
   là các tab. Chỉ ⚙ còn ở header. Ô gõ đơn `#inBox` ở đầu trang (bàn phím Android che thanh dưới), mở ra thì `#inBar` ẩn đi;
-  `main` chừa 152px dưới cùng cho cụm nút.
+  `main` chừa 132px dưới cùng cho cụm nút.
+- Danh sách đơn xếp TỪ DƯỚI LÊN (người dùng yêu cầu, dễ thao tác): `tabIdx()` và HTML giữ thứ tự cũ, `#list` dùng
+  `column-reverse` nên đơn đầu nằm dưới cùng, đơn mới dán ở trên, đã thu lên trên cùng; thẻ tổng của tab nằm sát cụm nút,
+  ô dán biến động số dư dưới danh sách. Ít đơn thì vẫn dồn xuống đáy (`.gap`). ▲ = đưa lên trên màn hình = `moveOrder(i,1)`.
+  Mở app / đổi tab thì cuộn xuống đáy (`toEnd`); `render()` giữ khoảng cách tới đáy trang (nội dung vẽ ở `paintList`).
+  "Xóa hết đơn" ở trên cùng (người dùng yêu cầu). Thanh ngày cũ `#dayBar` dính dưới header để luôn thấy "Về hôm nay".
 - Hiển thị tiền dùng `mk(v)` (dạng 100k, 3.965k; bỏ phần lẻ < 50đ). Chỉ màn hình QR cho khách hiện số chính xác.
 
 ## Nghiệp vụ (người dùng đã chốt)
@@ -55,7 +60,7 @@ Người dùng nói tiếng Việt, dùng chủ yếu trên điện thoại Andr
 - QR: VietQR, nội dung `QR chan ga - <SĐT>`, số tiền = hàng + ship + 1đ. Màn QR có ô thông tin đơn (`ovInfo`: hàng + ship,
   nội dung đơn từ `noteText`) dưới dòng ngân hàng để đỡ nhầm đơn (người dùng yêu cầu); dài thì vuốt trong ô.
 - Tin nhắn STK (tài khoản thứ 2) dạng: `95k / STK / Ngân hàng / Tên / Noi dung : SĐT`, không cộng 1đ.
-- Tab dưới đáy: Mới / QR / SMS (đã ck/tổng) / TM (tiền mặt). Đơn chưa thu lên đầu; tab SMS: nhắn sau lên trên (cả chưa ck lẫn đã ck,
+- Tab dưới đáy: Mới / QR / SMS (đã ck/tổng) / TM (tiền mặt). Đơn chưa thu đứng trước (hiện phía dưới); tab SMS: nhắn sau đứng trước (cả chưa ck lẫn đã ck,
   theo `msgAt`), không có nút ▲▼. Nút "Nhắn lại" ở tab SMS chỉ nhắn "Alo" (`REMIND`, người dùng yêu cầu), không gửi
   lại STK, không cần tài khoản ở ⚙ và không đổi `msgAt` (đơn không nhảy chỗ).
   Bấm nhắn tin KHÔNG hiện thông báo "Đã sao chép…" (người dùng thấy phiền, nó còn che màn hình khi quay lại): app Tin
