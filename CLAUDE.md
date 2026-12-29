@@ -22,6 +22,9 @@ Người dùng nói tiếng Việt, dùng chủ yếu trên điện thoại Andr
 - Phần còn lại: UI, localStorage, lịch sử, đồng bộ Supabase.
 - Thẻ đơn: ô nội dung (`.note.clamp`) hiện ~4 dòng rưỡi, vuốt trong ô để xem hết (người dùng yêu cầu, trước là cắt 2 dòng);
   `noteText` bỏ SĐT và dòng chỉ còn nhãn "Sdt:". Nút QR / SMS / Tiền mặt chỉ có icon, không có chữ (người dùng yêu cầu).
+- Cụm nút dưới màn hình `.dock` (người dùng yêu cầu cho dễ bấm): hàng trên 📋 Dán đơn / ✎ Nhập / 💰 Tổng tiền / 📅, hàng dưới
+  là các tab. Chỉ ⚙ còn ở header. Ô gõ đơn `#inBox` ở đầu trang (bàn phím Android che thanh dưới), mở ra thì `#inBar` ẩn đi;
+  `main` chừa 152px dưới cùng cho cụm nút.
 - Hiển thị tiền dùng `mk(v)` (dạng 100k, 3.965k; bỏ phần lẻ < 50đ). Chỉ màn hình QR cho khách hiện số chính xác.
 
 ## Nghiệp vụ (người dùng đã chốt)

@@ -68,4 +68,6 @@ ev("orders[0].phone='0900000001';render()");
 ok(/class="ic primary" data-a="show"/.test(els.list.innerHTML), "6. nhập SĐT xong: nút QR sáng lại");
 click(0, "show");
 ok(!ev('$("ov").classList.contains("hidden")') && els.ovContent.textContent === "Nội dung: QR chan ga - 0900000001", "6. mở QR với SĐT vừa nhập");
+const dock = html.slice(html.indexOf('<div class="dock">'), html.indexOf('id="confBox"'));
+ok(["pasteBtn", "typeBtn", "btnMoney", "btnHist", "tabN", "tabT"].every(i => dock.includes('id="' + i + '"')), "cụm nút dưới màn hình có Dán đơn, Nhập, Tổng tiền, Lịch sử và các tab");
 console.log(fail ? fail + " lỗi" : "Tất cả OK"); process.exit(fail ? 1 : 0);

@@ -16,7 +16,7 @@ header h1{margin:0;font-size:16px;white-space:nowrap}
 header small{display:block;color:#d6f0e0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .hb{display:flex;gap:4px;flex:0 0 auto}
 header .hb button{padding:7px 10px;font-size:14px;white-space:nowrap;border-radius:8px}
-main{max-width:560px;margin:0 auto;padding:12px 12px 96px}
+main{max-width:560px;margin:0 auto;padding:12px 12px calc(152px + env(safe-area-inset-bottom))}
 .card{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 label{display:block;font-size:13px;color:#555;margin:8px 0 4px}
 input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid #ccd0d6;border-radius:8px;background:#fff}
@@ -65,7 +65,14 @@ button.big,a.btn.big{width:100%;padding:14px;font-size:17px;margin-top:8px}
 .res div{padding:6px 8px;border-radius:8px;margin-top:4px;background:#f3f4f6}
 .res .ok{background:#d9f3e3;color:#0b5c32}
 .res .bad{background:#fde8e8;color:#b42318}
-.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;z-index:8;display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#f4f5f7;border-top:1px solid #d5d8de;box-shadow:0 -2px 8px rgba(0,0,0,.08)}
+/* cụm nút dưới màn hình cho dễ bấm (người dùng yêu cầu): hàng trên Dán đơn / Nhập / Tổng tiền / Lịch sử, hàng dưới là các tab */
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;z-index:8;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#f4f5f7;border-top:1px solid #d5d8de;box-shadow:0 -2px 8px rgba(0,0,0,.08)}
+.tabs,.dk{display:flex;gap:6px}
+.dk{margin-bottom:8px}
+#inBar{display:contents}
+.dk button{flex:1 1 auto;padding:14px 4px;font-size:14px;font-weight:600;white-space:nowrap}
+#pasteBtn{flex-grow:2}
+#btnHist{flex:0 0 46px;font-size:18px;padding:10px 0}
 .tab{flex:1;padding:14px 2px;font-weight:600;background:#e6e8ec;font-size:14px}
 button.tm{background:#fff0d6;color:#8a4b00;font-weight:600}
 .tab.on{background:#0b7a43;color:#fff}
@@ -160,7 +167,7 @@ if(!hasToken())document.documentElement.classList.add("locked");
 <div id="lock"><h2>QR ship</h2><p id="lockMsg">Đăng nhập Google để dùng app.</p><button id="lockBtn">Đăng nhập bằng Google</button><p class="err" id="lockErr"></p></div>
 <header>
   <div style="min-width:0"><h1>QR ship</h1><small id="hdrSub"></small></div>
-  <div class="hb"><button id="btnMoney">💰 Tổng tiền</button><button id="btnHist" aria-label="Lịch sử">📅</button><button id="btnCfg" aria-label="Cài đặt">⚙</button></div>
+  <div class="hb"><button id="btnCfg" aria-label="Cài đặt">⚙</button></div>
 </header>
 <main>
   <div id="dayBar" class="warn hidden"><span id="dayBarTxt"></span><button class="primary" id="dayBack">Về hôm nay</button></div>
@@ -199,15 +206,15 @@ if(!hasToken())document.documentElement.classList.add("locked");
     <p class="muted">Thông tin tài khoản chỉ lưu trong điện thoại của bạn.</p>
   </section>
 
-  <section class="card">
-    <div class="row" id="inBar"><button class="blue big" id="pasteBtn">📋 Dán đơn</button><button class="big" id="typeBtn">✎ Nhập</button></div>
-    <div id="inBox" class="hidden">
-      <textarea id="paste" placeholder="Dán hoặc gõ tin nhắn đơn, sửa xong bấm Tạo đơn"></textarea>
-      <div class="row"><button class="blue big" id="pasteIn">📋 Dán</button><button class="primary big" id="add">+ Tạo đơn</button><button class="big" id="inClose" style="flex:0 0 56px">✕</button></div>
-    </div>
+  <section class="card hidden" id="inBox">
+    <textarea id="paste" placeholder="Dán hoặc gõ tin nhắn đơn, sửa xong bấm Tạo đơn"></textarea>
+    <div class="row"><button class="blue big" id="pasteIn">📋 Dán</button><button class="primary big" id="add">+ Tạo đơn</button><button class="big" id="inClose" style="flex:0 0 56px">✕</button></div>
   </section>
 
+  <div class="dock">
+  <div class="dk"><div id="inBar"><button class="blue" id="pasteBtn">📋 Dán đơn</button><button id="typeBtn">✎ Nhập</button></div><button id="btnMoney">💰 Tổng tiền</button><button id="btnHist" aria-label="Lịch sử">📅</button></div>
   <div class="tabs"><button id="tabN" class="tab on">Mới</button><button id="tabQ" class="tab">QR</button><button id="tabM" class="tab">SMS</button><button id="tabT" class="tab">TM</button></div>
+  </div>
 
   <section class="card hidden" id="confBox">
     <b id="confTitle">Dán biến động số dư để xác nhận</b>
@@ -575,7 +582,7 @@ $("add").onclick=()=>{
   $("dupSkip").classList.toggle("hidden",dup.length===list.length);
   $("dupOv").classList.remove("hidden");
 };
-function openIn(){$("inBox").classList.remove("hidden");$("inBar").classList.add("hidden");$("paste").focus()}
+function openIn(){$("inBox").classList.remove("hidden");$("inBar").classList.add("hidden");window.scrollTo(0,0);$("paste").focus()}
 function closeIn(){$("inBox").classList.add("hidden");$("inBar").classList.remove("hidden")}
 $("typeBtn").onclick=openIn;
 $("inClose").onclick=()=>{$("paste").value="";closeIn()};
@@ -647,7 +654,7 @@ function render(){
   $("clearAll").classList.toggle("hidden",!orders.length);
   const items=tabIdx().map(i=>[orders[i],i]);
   if(!items.length){
-    const msg={n:"Chưa có đơn mới. Dán tin nhắn Zalo ở trên để thêm.",q:"Chưa có đơn nào ở tab QR. Bấm “Hiện QR” ở một đơn để chuyển sang đây.",m:"Chưa có đơn nào ở tab SMS. Bấm “Nhắn STK” ở một đơn để chuyển sang đây.",t:"Chưa có đơn thu tiền mặt. Bấm “Đã thu TM” ở một đơn để chuyển sang đây."}[tab];
+    const msg={n:"Chưa có đơn mới. Bấm Dán đơn ở dưới để thêm.",q:"Chưa có đơn nào ở tab QR. Bấm “Hiện QR” ở một đơn để chuyển sang đây.",m:"Chưa có đơn nào ở tab SMS. Bấm “Nhắn STK” ở một đơn để chuyển sang đây.",t:"Chưa có đơn thu tiền mặt. Bấm “Đã thu TM” ở một đơn để chuyển sang đây."}[tab];
     $("list").innerHTML='<div class="card muted">'+msg+"</div>";return;
   }
   $("list").innerHTML=tabSummary(items)+items.map(([o,i],k)=>{
