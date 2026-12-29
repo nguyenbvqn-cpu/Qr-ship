@@ -22,9 +22,9 @@ Người dùng nói tiếng Việt, dùng chủ yếu trên điện thoại Andr
 - Phần còn lại: UI, localStorage, lịch sử, đồng bộ Supabase.
 - Thẻ đơn: ô nội dung (`.note.clamp`) hiện ~4 dòng rưỡi, vuốt trong ô để xem hết (người dùng yêu cầu, trước là cắt 2 dòng);
   `noteText` bỏ SĐT và dòng chỉ còn nhãn "Sdt:". Nút QR / SMS / Tiền mặt chỉ có icon, không có chữ (người dùng yêu cầu).
-- Cụm nút dưới màn hình `.dock` (người dùng yêu cầu cho dễ bấm): hàng trên 📋 Dán đơn / ✎ Nhập / 📅 Lịch sử, hàng dưới
+- Cụm nút dưới màn hình `.dock` (người dùng yêu cầu cho dễ bấm): hàng trên 📋 Dán đơn / ✎ Nhập, hàng dưới
   là các tab. 💰 Tổng là TAB riêng (`tab==="s"`, `#monPage` thay cho `#list`), KHÔNG làm hộp nổi (người dùng thấy khó tắt):
-  `setTab("s")` → `fillMoney` + `openMoney`; mở lại app thì về tab Mới. `render()` khi đang ở tab này điền lại ô, trừ ô đang gõ. Chỉ ⚙ còn ở header. Ô gõ đơn `#inBox` ở đầu trang (bàn phím Android che thanh dưới), mở ra thì `#inBar` ẩn đi;
+  `setTab("s")` → `fillMoney` + `openMoney`; mở lại app thì về tab Mới. `render()` khi đang ở tab này điền lại ô, trừ ô đang gõ. 📅 Lịch sử và ⚙ ở header (người dùng yêu cầu). Ô gõ đơn `#inBox` ở đầu trang (bàn phím Android che thanh dưới), mở ra thì `#inBar` ẩn đi;
   `main` chừa 132px dưới cùng cho cụm nút.
 - Danh sách đơn xếp TỪ DƯỚI LÊN (người dùng yêu cầu, dễ thao tác): `tabIdx()` và HTML giữ thứ tự cũ, `#list` dùng
   `column-reverse` nên đơn đầu nằm dưới cùng, đơn mới dán ở trên, đã thu lên trên cùng; thẻ tổng của tab (`#tabSum`)
@@ -79,8 +79,10 @@ Người dùng nói tiếng Việt, dùng chủ yếu trên điện thoại Andr
   riêng ngay dưới, vẫn cộng vào được hưởng (tổng không đổi so với trước).
   Thẻ đầu tab SMS: "Đã ck x / tổng" chỉ cộng đơn; khi có cộng/trừ SMS hoặc rút SMS thì thêm dòng "Số dư TK SMS" = `balS`
   (người dùng thấy "Đã ck" vẫn 810k nên hỏi). Về tab SMS là dòng này cập nhật.
-  Mọi ô tiền trong 💰 (nợ, mua đồ, rút, cộng/trừ) đọc bằng `parseSigned`: gõ được số âm ("-50k", "30k-10k"), ô cộng/trừ
-  (`adjQ`, `adjS`) có nút ± đổi dấu vì bàn phím khó gõ "-". Dấu phẩy là CỘNG (người dùng yêu cầu): "165,645" = 165k + 645k,
+  Mọi ô tiền trong 💰 (nợ, mua đồ, rút, cộng/trừ) đọc bằng `parseSigned`: gõ được số âm ("-50k", "30k-10k"). Cộng/trừ TK QR, SMS
+  (`adjQ`, `adjS`, `#adjBox`) nhập TỪNG khoản: gõ số → "+ Cộng" / "− Trừ" (Enter = Cộng) → thành thẻ, chạm thẻ để xóa, có tổng ở góc
+  (người dùng thấy gõ dấu phẩy nhiều lần rất khó). Rời ô mà quên bấm thì tự cộng. Vẫn lưu một chuỗi "165k+645k-50k" (`adjText`,
+  `signedItems`) nên số cũ và máy khác đọc được. Các ô còn lại: dấu phẩy là CỘNG (người dùng yêu cầu): "165,645" = 165k + 645k,
   "-165,645" = trừ cả hai; "1,5tr" vẫn là 1,5 triệu; số có đuôi ",000" ("1,200,000") vẫn là một số.
   Chỗ khác (tiền hàng trong đơn, `parseMoney`) vẫn coi "165,645" là 165.645đ.
   Không cần "chốt số": đầu ngày tự lấy số tờ cuối ngày của ngày gần nhất trước đó có đếm (`carryStart`, cờ `csFrom`),
@@ -95,6 +97,9 @@ Người dùng nói tiếng Việt, dùng chủ yếu trên điện thoại Andr
   (n đơn)" (vẫn cộng vào Tổng đã thu). `paintMoney` gọi `paintSum` để dòng này đổi ngay khi gõ số tờ, rút, mua đồ, nợ.
 - 💰 "Tổng tiền" gộp cả bảng tổng (người dùng yêu cầu, bỏ nút 📊 riêng): đầu bảng là tổng kết (`paintSum`: QR/SMS/TM,
   tiền hàng, ship + ship chưa thu, chưa thu), dưới là "Tiền được hưởng" (đếm tờ, nợ, mua đồ…). 2 nút sao chép: tổng / tiền.
+  Đầu trang (người dùng yêu cầu dễ nhìn): 2 số to `.hero` Tiền mặt đang có / Được hưởng (chưa đếm cuối ngày thì ghi "chưa đếm",
+  không hiện số âm vô nghĩa), dòng đếm khớp/chênh, rồi ô nhỏ `.tiles`: QR/SMS/Thu tiền mặt, hàng/ship/chưa thu.
+  Bảng Được hưởng ẩn dòng mua đồ, nợ khi bằng 0.
 - 📅 chỉ còn bảng tiền ship theo tháng (`paintShip`; bảng "Theo ngày" người dùng thấy thừa nên đã bỏ): Ngày | Đơn |
   Ship | Thực nhận. Ship = ship MỌI đơn theo đơn, kể cả đơn chưa thu; đơn chưa thu chỉ ghi "n đơn chưa thu" (dưới ngày).
   Thực nhận = "Được hưởng" ở 💰 của ngày đó (`dayNet` → `calcMoney(orders, money)`), vì khách bo thêm nên tiền thật

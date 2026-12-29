@@ -83,7 +83,7 @@ boot({ ship_hist: JSON.stringify(hist), ship_orders: JSON.stringify([O(6, T, "09
   const s = els.sumBody.innerHTML, m = els.monBody.innerHTML;
   ok(!els.monPage.classList.contains("hidden") && els.list.classList.contains("hidden") && els.btnMoney.classList.contains("on"), "5. mở tab 💰: hiện trang tiền thay cho danh sách");
   ok(s.includes("Tổng đã thu (1 đơn)") && s.includes("95k"), "5. phần tổng ở đầu: tổng đã thu 1 đơn 95k (75k+20k)");
-  ok(s.includes("Tiền ship") && s.includes("+ 15k chưa thu") && s.includes("Chưa thu (1 đơn)"), "5. phần tổng vẫn ghi ship + chưa thu");
+  ok(s.includes("Trong đó ship") && s.includes("+ 15k chưa thu") && /<small>Chưa thu<\/small><b>[^<]+<\/b><small>1 đơn/.test(s), "5. phần tổng vẫn ghi ship + chưa thu");
   ok(m.includes("Được hưởng"), "5. phần tiền được hưởng ở dưới");
   ok(html.includes(">Tổng kết hôm nay<"), "5. tiêu đề Tổng kết hôm nay");
   ok(html.indexOf('id="sumBody"') < html.indexOf('class="den"'), "5. bảng tổng nằm trên bảng đếm tờ");

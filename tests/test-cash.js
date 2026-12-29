@@ -35,25 +35,27 @@ const c = ev("cashNow()");
 ok(c.start === 2000000 && c.goods === 1000000 && c.gn === 10 && c.tm.v === 240000, "0. đầu ngày 2.000k, tiền hàng 10 đơn 1.000k, thu TM 2 đơn 240k");
 ok(c.now === 1240000, "1. tiền mặt đang có = 2.000k − 1.000k + 240k = 1.240k (" + c.now + ")");
 let s = els.sumBody.innerHTML;
-ok(s.includes("💵 Tiền mặt đang có") && s.includes("<td>1.240k</td>"), "1. đầu bảng 💰 có dòng Tiền mặt đang có 1.240k");
+ok(s.includes("💵 Tiền mặt đang có") && s.includes("<b>1.240k</b>"), "1. đầu bảng 💰 có dòng Tiền mặt đang có 1.240k");
 ok(s.includes("đầu ngày 2.000k − tiền hàng 10 đơn 1.000k + thu tiền mặt 2 đơn 240k"), "1. dòng nhỏ giải thích cách tính");
-ok(s.indexOf("Tiền mặt đang có") < s.indexOf("QR ("), "1. nằm trên cùng, trước QR/SMS");
-ok(s.includes("Thu tiền mặt (2 đơn)</td><td>240k") && !/>Tiền mặt \(/.test(s), "1. dòng cũ đổi tên thành 'Thu tiền mặt (2 đơn) 240k'");
+ok(s.indexOf("Tiền mặt đang có") < s.indexOf("<small>QR</small>"), "1. nằm trên cùng, trước QR/SMS");
+ok(s.includes("<small>Thu tiền mặt</small><b>240k</b><small>2 đơn</small>"), "1. ô 'Thu tiền mặt' 240k, 2 đơn");
 ok(s.includes("Tổng đã thu (6 đơn)"), "1. Tổng đã thu vẫn như cũ");
-ok(!s.includes("Đếm cuối ngày"), "1. chưa đếm cuối ngày thì không có dòng chênh");
+ok(!s.includes("Đếm cuối ngày") && s.includes('<small>💰 Được hưởng</small><b class="no">chưa đếm</b>') && els.monBody.innerHTML.includes("chưa đếm cuối ngày"), "1. chưa đếm cuối ngày thì không có dòng chênh, Được hưởng ghi 'chưa đếm'");
 
 // 2. mua đồ, rút, nợ
 type("mBuy", "50k"); s = els.sumBody.innerHTML;
-ok(s.includes("<td>1.190k</td>") && s.includes("−50k mua đồ"), "2. mua đồ 50k: còn 1.190k (cập nhật ngay khi gõ)");
+ok(s.includes("<b>1.190k</b>") && s.includes("−50k mua đồ"), "2. mua đồ 50k: còn 1.190k (cập nhật ngay khi gõ)");
 type("mWs", "300k"); s = els.sumBody.innerHTML;
-ok(s.includes("<td>1.490k</td>") && s.includes("+300k rút"), "2. rút TK SMS 300k ra tiền mặt: 1.490k");
+ok(s.includes("<b>1.490k</b>") && s.includes("+300k rút"), "2. rút TK SMS 300k ra tiền mặt: 1.490k");
 type("mDebt", "20k"); s = els.sumBody.innerHTML;
-ok(s.includes("<td>1.510k</td>") && s.includes("+20k nợ"), "2. nợ 20k: 1.510k");
+ok(s.includes("<b>1.510k</b>") && s.includes("+20k nợ"), "2. nợ 20k: 1.510k");
 
+ok(ev("[nearK(-39994),nearK(80006),nearK(-12500),nearK(0)].join()") === "-40000,80000,-12500,0", "2. bỏ vài đồng lẻ QR cả khi số âm, số lẻ thật (12.500) thì giữ");
 // 3. đếm cuối ngày -> chênh
 den("ce:500", "3"); den("ce:20", "1");
 s = els.sumBody.innerHTML;
-ok(s.includes("Đếm cuối ngày") && s.includes("<td>1.520k</td>") && s.includes("chênh +10k"), "3. đếm cuối ngày 1.520k: chênh +10k");
+ok(s.includes("<small>💰 Được hưởng</small><b") && !s.includes("chưa đếm</b>"), "3. đếm rồi thì đầu trang hiện số Được hưởng");
+ok(s.includes("Đếm cuối ngày") && s.includes("<b>1.520k</b>") && s.includes("chênh +10k"), "3. đếm cuối ngày 1.520k: chênh +10k");
 // Được hưởng khớp: cuối ngày đúng bằng tiền mặt đang có -> được hưởng = đã thu (gồm SMS chưa ck) − tiền hàng mọi đơn
 type("mBuy", ""); type("mWs", ""); type("mDebt", "");
 den("ce:500", "2"); den("ce:200", "1"); den("ce:20", "2");  // 1.240k
@@ -63,12 +65,12 @@ ok(c3.end === c3.now && m.net === 240000 + 360003 + 120000 + 120000 - 1000000, "
 (async () => {
   await els.sumCopy.onclick();
   ok(clip.split("\n")[1] === "TIỀN MẶT ĐANG CÓ: 1.240k (đầu ngày 2.000k − tiền hàng 10 đơn 1.000k + thu tiền mặt 2 đơn 240k)", "4. sao chép tổng có dòng tiền mặt đang có:\n" + clip);
-  ok(clip.includes("Đếm cuối ngày: 1.240k (khớp)") && els.sumBody.innerHTML.includes("khớp so với tiền mặt đang có"), "4. đếm khớp thì ghi (khớp)");
+  ok(clip.includes("Đếm cuối ngày: 1.240k (khớp)") && els.sumBody.innerHTML.includes("✓ khớp"), "4. đếm khớp thì ghi (khớp)");
   ok(clip.includes("Thu tiền mặt (2 đơn): 240k"), "4. dòng thu tiền mặt");
   // 5. chưa đếm đầu ngày: vẫn tính, số âm hiện dấu −
   boot({ ship_orders: JSON.stringify(os) });
   els.btnMoney.onclick();
-  ok(els.sumBody.innerHTML.includes("<td>−760k</td>") && els.sumBody.innerHTML.includes("đầu ngày 0"), "5. chưa nhập đầu ngày: −760k, ghi rõ đầu ngày 0");
+  ok(els.sumBody.innerHTML.includes('<b class="neg">−760k</b>') && els.sumBody.innerHTML.includes("đầu ngày 0"), "5. chưa nhập đầu ngày: −760k, ghi rõ đầu ngày 0");
   // bảng đếm tờ: 2 nhóm đầu ngày / cuối ngày, mỗi lần hiện một nhóm
   const order = [...els.denBody.innerHTML.matchAll(/data-den="([^"]+)"/g)].map(m => m[1]).join(" ");
   ok(order === "cs:500 cs:200 cs:100 cs:50 cs:20 cs:10 cs:5 ce:500 ce:200 ce:100 ce:50 ce:20 ce:10 ce:5", "6. ô đếm tờ xếp theo cột: " + order);

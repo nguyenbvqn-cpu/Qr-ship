@@ -13,10 +13,9 @@ const fmt = x => x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0
 const T = fmt(new Date());
 const O = (id, goods, ship, paid, kind) => ({ id, day: T, phone: "09000000" + id, goods, ship, paid, cash: kind === "tm", msgSent: kind === "sms", note: "" });
 let els, store, ctx, clip = "";
-const pmQ = mkEl("pmQ"), pmS = mkEl("pmS"); pmQ.dataset.pm = "mAq"; pmS.dataset.pm = "mAs";
 function boot(st) {
   els = {}; store = Object.assign({ "sb-tkjfswyytbvitvlehnxp-auth-token": "{}", ship_cfgQ: JSON.stringify({ bankIdx: 0, account: "1" }) }, st);
-  const doc = { getElementById: id => els[id] || (els[id] = mkEl(id)), createElement: t => mkEl(t), querySelectorAll: s => s === "[data-pm]" ? [pmQ, pmS] : [], addEventListener() {}, head: mkEl("h"), body: mkEl("b"), documentElement: mkEl("html") };
+  const doc = { getElementById: id => els[id] || (els[id] = mkEl(id)), createElement: t => mkEl(t), querySelectorAll: () => [], addEventListener() {}, head: mkEl("h"), body: mkEl("b"), documentElement: mkEl("html") };
   ctx = { document: doc, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v) }, removeItem() {} },
     console, setTimeout, clearTimeout, setInterval: () => 0, navigator: { clipboard: { writeText: async t => { clip = t } } }, location: { origin: "x", pathname: "/", hash: "" },
     URL, Date, Math, JSON, Promise, Set, Map, Intl, Array, Object, String, Number, scrollTo() {}, addEventListener() {}, history: {} };
@@ -40,24 +39,34 @@ els.btnMoney.onclick();
 const base = ev("calcMoney()");
 ok(base.balQ === 120001 && base.balS === 100000 && base.smsDue === 75000, "2. chưa gõ: TK QR " + base.balQ + ", TK SMS " + base.balS + " (100k+20k+1đ; chỉ đã ck 100k, chưa ck 75k để riêng)");
 
-// 3. Gõ âm vào TK QR, dương vào TK SMS
-type("mAq", "-50k");
-type("mAs", "30k");
+// 3. Gõ từng khoản rồi bấm Cộng / Trừ: mỗi khoản thành một thẻ
+const ID = { adjQ: "mAq", adjS: "mAs" };
+ev("$(\"mAq\");$(\"mAs\")");
+const T0 = (k, extra) => ({ id: ID[k], value: els[ID[k]].value, closest: q => q === "[data-adj]" ? { dataset: { adj: k } } : (extra && extra[q]) || null });
+const press = (k, v, sign) => { els[ID[k]].value = v; els.adjBox._h.click({ target: T0(k, { "[data-sign]": { dataset: { sign } } }) }) };
+const enter = (k, v) => { els[ID[k]].value = v; els.adjBox._h.keydown({ key: "Enter", preventDefault() {}, target: T0(k) }) };
+const rm = (k, i) => els.adjBox._h.click({ target: T0(k, { "[data-rm]": { dataset: { rm: String(i) } } }) });
+press("adjQ", "50", "-"); press("adjS", "30", "+");
 let c = ev("calcMoney()");
-ok(c.balQ === base.balQ - 50000 && c.balS === base.balS + 30000, "3. TK QR −50k, TK SMS +30k");
+ok(c.balQ === base.balQ - 50000 && c.balS === base.balS + 30000, "3. TK QR bấm Trừ 50, TK SMS bấm Cộng 30");
 ok(c.net === base.net - 20000, "3. được hưởng giảm 20k: " + base.net + " → " + c.net);
 ok(/−50k \(cộng\/trừ\)/.test(els.monBody.innerHTML) && /\+30k \(cộng\/trừ\)/.test(els.monBody.innerHTML), "3. bảng có ghi chú cộng/trừ");
-ok(JSON.parse(store.ship_money).adjQ === "-50k", "3. đã lưu (đồng bộ được)");
+ok(JSON.parse(store.ship_money).adjQ === "-50k" && els.mAq.value === "", "3. đã lưu dạng cũ (đồng bộ được), ô trống để gõ tiếp");
+enter("adjS", "165"); enter("adjS", "645"); press("adjS", "1200", "-");
+ok(ev("money.adjS") === "30k+165k+645k-1200k" && els.adjST.textContent === "−360k", "3. nhập liền nhiều khoản: " + ev("money.adjS") + " = " + els.adjST.textContent);
+ok((els.adjSL.innerHTML.match(/data-rm=/g) || []).length === 4 && els.adjSL.innerHTML.includes("+165k<i>✕</i>"), "3. 4 khoản thành 4 thẻ");
 
-// 4. Nút ± đổi dấu
-pmQ.onclick();
-ok(els.mAq.value === "50k" && ev("calcMoney()").balQ === base.balQ + 50000, "4. bấm ± ở QR: -50k → 50k");
-pmS.onclick();
-ok(els.mAs.value === "-30k" && ev("calcMoney()").balS === base.balS - 30000, "4. bấm ± ở SMS: 30k → -30k");
-type("mAq", ""); pmQ.onclick();
-ok(els.mAq.value === "-", "4. ô trống bấm ± thì có sẵn dấu trừ để gõ tiếp");
-type("mAq", "-15k");
-ok(ev("calcMoney()").balQ === base.balQ - 15000, "4. gõ tiếp thành -15k");
+// 4. Xóa một khoản, gõ sai, quên bấm Cộng
+rm("adjS", 3); rm("adjS", 0);
+ok(ev("money.adjS") === "165k+645k" && els.adjST.textContent === "+810k", "4. chạm thẻ là xóa đúng khoản đó");
+enter("adjS", ""); enter("adjS", "abc");
+ok(ev("money.adjS") === "165k+645k" && els.mAs.value === "abc", "4. ô trống / gõ không ra số: không thêm gì, giữ chữ để sửa");
+els.mAs.value = "20"; els.adjBox._h.focusout({ target: T0("adjS") });
+ok(ev("money.adjS") === "165k+645k+20k" && els.mAs.value === "", "4. gõ xong rời ô mà quên bấm: tự cộng, không mất");
+enter("adjS", "165,645");
+ok(ev("signedItems(money.adjS).length") === 5, "4. vẫn gõ được kiểu cũ 165,645 (thành 2 khoản)");
+ok(ev("[165500,-1234567,-12500,1200000].every(v=>parseSigned(adjText([v]))===v)"), "4. số lẻ lưu rồi đọc lại không sai");
+ev("setAdj('adjQ',[-15000]);setAdj('adjS',[-30000])");
 
 // 5. Sao chép
 (async () => {
@@ -66,10 +75,12 @@ ok(ev("calcMoney()").balQ === base.balQ - 15000, "4. gõ tiếp thành -15k");
 
   // 6. Mở lại 💰: giữ số đã gõ; bảng tiền cũ không có ô mới vẫn tính đúng
   els.btnMoney.onclick();
-  ok(els.mAq.value === "-15k" && els.mAs.value === "-30k", "6. mở lại vẫn còn số đã gõ");
+  ok(els.adjQL.innerHTML.includes("−15k") && els.adjSL.innerHTML.includes("−30k"), "6. mở lại vẫn còn khoản đã nhập");
+  ev('money.adjQ="165,645";money.adjS="-20k-30k";render()');
+  ok(els.adjQL.innerHTML.includes("+165k") && els.adjQL.innerHTML.includes("+645k") && els.adjQT.textContent === "+810k" && els.adjST.textContent === "−50k", "6. số nhập kiểu cũ (165,645) tự tách thành thẻ");
   boot({ ship_orders: JSON.stringify([O(1, 100000, 20000, true, "qr")]), ship_money: JSON.stringify({ day: T, cs: {}, ce: {}, debt: "", buy: "", wq: "10k", ws: "" }) });
   els.btnMoney.onclick();
   const c2 = ev("calcMoney()");
-  ok(c2.balQ === 120001 - 10000 && els.mAq.value === "", "6. bảng tiền cũ (chưa có ô cộng/trừ) tính như trước");
+  ok(c2.balQ === 120001 - 10000 && els.adjQL.innerHTML === "", "6. bảng tiền cũ (chưa có ô cộng/trừ) tính như trước");
   console.log(fail ? fail + " lỗi" : "Tất cả OK"); process.exit(fail ? 1 : 0);
 })();

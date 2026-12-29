@@ -117,8 +117,20 @@ button.tm{background:#fff0d6;color:#8a4b00;font-weight:600}
 .mrow{display:flex;align-items:center;gap:8px;margin-top:8px}
 .mrow label{flex:1;margin:0;font-size:15px;color:inherit}
 .mrow input{flex:0 0 46%;text-align:right;font-size:17px;font-weight:600}
-.mrow .pm{flex:0 0 44px;padding:10px 0;font-size:19px;font-weight:700}
-.mrow .pm+input{flex-basis:38%}
+/* cộng/trừ TK: gõ từng khoản rồi bấm Cộng / Trừ, mỗi khoản thành một thẻ, chạm thẻ để xóa */
+.adj{margin-top:12px;padding:10px;background:#f7f8fa;border-radius:12px}
+.adj .ah{display:flex;justify-content:space-between;align-items:baseline;min-height:26px;margin-bottom:4px}
+.adj .ah label{margin:0;font-size:15px;color:inherit}
+.adj .ah b{font-size:18px;color:#0b7a43}
+.adj .ah b.neg{color:#b42318}
+.adj .ar{display:flex;gap:6px}
+.adj .ar input{flex:1 1 0;min-width:0;text-align:center;font-size:18px;font-weight:600}
+.adj .ar button{flex:0 0 auto;padding:11px 12px;font-weight:600;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips:not(:empty){margin-top:8px}
+.chips button{padding:9px 12px;font-size:15px;font-weight:600;background:#d9f3e3;color:#0b5c32}
+.chips button.neg{background:#fde8e8;color:#b42318}
+.chips i{font-style:normal;opacity:.55;margin-left:6px}
 #histOv{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:25;display:flex;align-items:flex-end;justify-content:center}
 #histOv .sheet{background:#fff;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:14px;max-height:92vh;overflow:auto}
 /* thanh tiêu đề bảng (có nút ✕) luôn nằm trên cùng khi cuộn */
@@ -149,6 +161,26 @@ button.tm{background:#fff0d6;color:#8a4b00;font-weight:600}
 .sumt td{padding:8px 4px;border-bottom:1px solid #e3e5e8}
 .sumt td:last-child{text-align:right;font-weight:700}
 .sumt tr.big td{font-size:18px;color:#0b7a43;border-bottom:0}
+/* đầu tab 💰: 2 số chính to, rồi các ô nhỏ xếp 3 cột (người dùng yêu cầu dễ nhìn) */
+.hero{display:flex;gap:8px;margin-top:6px}
+.hero>div{flex:1;min-width:0;background:#e3f4ea;border-radius:12px;padding:10px 12px}
+.hero small{display:block;font-size:13px;color:#4b5563}
+.hero b{display:block;font-size:25px;line-height:1.25;color:#0b7a43;white-space:nowrap}
+.hero b.neg{color:#b42318}
+.hero b.lg{font-size:19px;line-height:1.65}
+.hero b.no{font-size:16px;line-height:1.95;color:#6b7280;font-weight:600}
+.calc{margin:6px 2px 0;font-size:12.5px;color:#6b7280;line-height:1.45}
+.cnt{display:flex;justify-content:space-between;gap:8px;margin-top:8px;padding:8px 12px;border-radius:10px;background:#fff4e5;color:#8a4b00;font-size:14px}
+.cnt.ok{background:#d9f3e3;color:#0b5c32}
+.got{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;font-size:16px;font-weight:600}
+.got b{font-weight:700;font-size:20px;color:#0b7a43}
+.tiles{display:flex;gap:6px;margin-top:6px}
+.tiles>div{flex:1;min-width:0;background:#f3f4f6;border-radius:10px;padding:8px 4px;text-align:center}
+.tiles small{display:block;font-size:12px;color:#4b5563}
+.tiles b{display:block;font-size:17px;line-height:1.4}
+.tiles .red small,.tiles .red b,.tiles small.red{color:#b42318}
+.net{display:flex;justify-content:space-between;align-items:center;background:#e3f4ea;border-radius:12px;padding:10px 12px;font-size:17px;font-weight:600;color:#0b7a43}
+.net b{font-size:24px;font-weight:700}
 #toast{position:fixed;left:8px;right:8px;top:8px;z-index:30;background:#16181d;color:#fff;border-radius:12px;padding:10px 12px;font-size:14px;white-space:pre-wrap;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #toast button,#toast a.btn{padding:8px 10px;font-size:14px}
 html.past header{background:#b45309}
@@ -180,7 +212,7 @@ if(!hasToken())document.documentElement.classList.add("locked");
 <div id="lock"><h2>QR ship</h2><p id="lockMsg">Đăng nhập Google để dùng app.</p><button id="lockBtn">Đăng nhập bằng Google</button><p class="err" id="lockErr"></p></div>
 <header>
   <div style="min-width:0"><h1>QR ship</h1><small id="hdrSub"></small></div>
-  <div class="hb"><button id="btnCfg" aria-label="Cài đặt">⚙</button></div>
+  <div class="hb"><button id="btnHist">📅 Lịch sử</button><button id="btnCfg" aria-label="Cài đặt">⚙</button></div>
 </header>
 <main>
   <div id="libWarn" class="warn hidden">Chưa tải được thư viện tạo QR. Hãy bật mạng và tải lại trang.</div>
@@ -224,7 +256,7 @@ if(!hasToken())document.documentElement.classList.add("locked");
   </section>
 
   <div class="dock">
-  <div class="dk"><div id="inBar"><button class="blue" id="pasteBtn">📋 Dán đơn</button><button id="typeBtn">✎ Nhập</button></div><button id="btnHist">📅 Lịch sử</button></div>
+  <div class="dk"><div id="inBar"><button class="blue" id="pasteBtn">📋 Dán đơn</button><button id="typeBtn">✎ Nhập</button></div></div>
   <div class="tabs"><button id="tabN" class="tab on">Mới</button><button id="tabQ" class="tab">QR</button><button id="tabM" class="tab">SMS</button><button id="tabT" class="tab">TM</button><button id="btnMoney" class="tab">💰 Tổng</button></div>
   </div>
 
@@ -256,19 +288,25 @@ if(!hasToken())document.documentElement.classList.add("locked");
     <b class="msec">✎ Nợ, mua đồ, cộng/trừ, rút</b>
     <div class="mrow"><label>Tiền nợ</label><input id="mDebt" inputmode="text" placeholder="0"></div>
     <div class="mrow"><label>Tiền bỏ ra mua đồ</label><input id="mBuy" inputmode="text" placeholder="vd 300,150"></div>
-    <div class="mrow"><label>Cộng/trừ TK QR</label><button class="pm" data-pm="mAq">±</button><input id="mAq" inputmode="text" placeholder="vd 165,645"></div>
-    <div class="mrow"><label>Cộng/trừ TK SMS</label><button class="pm" data-pm="mAs">±</button><input id="mAs" inputmode="text" placeholder="vd 165,645"></div>
+    <div id="adjBox">
+    <div class="adj" data-adj="adjQ"><div class="ah"><label for="mAq">Cộng/trừ TK QR</label><b id="adjQT"></b></div>
+      <div class="ar"><input id="mAq" inputmode="numeric" enterkeyhint="enter" autocomplete="off" placeholder="vd 165"><button class="danger" data-sign="-">− Trừ</button><button class="primary" data-sign="+">+ Cộng</button></div>
+      <div class="chips" id="adjQL"></div></div>
+    <div class="adj" data-adj="adjS"><div class="ah"><label for="mAs">Cộng/trừ TK SMS</label><b id="adjST"></b></div>
+      <div class="ar"><input id="mAs" inputmode="numeric" enterkeyhint="enter" autocomplete="off" placeholder="vd 165"><button class="danger" data-sign="-">− Trừ</button><button class="primary" data-sign="+">+ Cộng</button></div>
+      <div class="chips" id="adjSL"></div></div>
+    </div>
     <button class="big" id="wdBtn" style="margin-top:10px">🏧 Rút tiền</button>
     <div id="wdBox" class="hidden">
       <div class="mrow"><label>Rút từ tài khoản QR</label><input id="mWq" inputmode="text" placeholder="0"></div>
       <div class="mrow"><label>Rút từ tài khoản SMS</label><input id="mWs" inputmode="text" placeholder="0"></div>
     </div>
-    <p class="muted" style="margin:6px 0 0">Gõ nhiều khoản: 300k+150k hoặc 165,645. Bấm ± để thành số âm.</p>
+    <p class="muted" style="margin:6px 0 0">Ô nợ, mua đồ, rút tiền: nhiều khoản thì gõ 300+150 hoặc 300,150.</p>
     </div>
     <div class="card">
     <b class="msec">💵 Tiền được hưởng</b>
     <div id="monBody"></div>
-    <div class="row"><button class="primary big" id="sumCopy">Sao chép tổng</button><button class="primary big" id="monCopy">Sao chép tiền</button></div>
+    <div class="row"><button class="big" id="sumCopy">Sao chép tổng</button><button class="big" id="monCopy">Sao chép tiền</button></div>
   </div>
   </section>
 
@@ -888,15 +926,15 @@ const MF={debt:"mDebt",buy:"mBuy",wq:"mWq",ws:"mWs",adjQ:"mAq",adjS:"mAs"};
 /* mọi ô tiền trong 💰 (nợ, mua đồ, rút, cộng/trừ): gõ được số âm ("-50k", "30k-10k"); dấu phẩy là CỘNG:
    "165,645" = 165k + 645k, "-165,645" = trừ cả hai. Riêng "1,5tr" vẫn là 1 triệu rưỡi, và số viết kiểu
    "1,200,000" / "500,000" (đuôi ,000) vẫn là một số. */
-function parseSigned(t){
+function signedItems(t){
   const parts=String(t||"").replace(/[−–—]/g,"-").replace(/(\d),(\d)\s*(tr)/gi,"$1.$2$3")
     .replace(/(?<![\d,])\d{1,3}(?:,\d{3})*,000(?![\d,])/g,s=>s.replace(/,/g,"")).match(/[+\-]?[^+\-]+/g)||[];
-  return parts.reduce((s,p)=>{
+  return parts.flatMap(p=>{
     p=p.trim();const neg=p[0]==="-";
-    const v=p.replace(/^[+\-]\s*/,"").split(/[,;]/).reduce((a,q)=>a+parseMoney(q),0);
-    return s+(neg?-v:v);
-  },0);
+    return p.replace(/^[+\-]\s*/,"").split(/[,;]/).map(q=>parseMoney(q)).filter(v=>v).map(v=>neg?-v:v);
+  });
 }
+const parseSigned=t=>signedItems(t).reduce((a,v)=>a+v,0);
 const sgn=n=>(n<0?"−":"+")+mk(Math.abs(n));
 const DENOMS=[500,200,100,50,20,10,5];
 /* Bảng đếm tờ: 2 nhóm dòng cs (đầu ngày) và ce (cuối ngày), mỗi lần chỉ hiện một nhóm (người dùng thấy 2 cột cạnh nhau rối).
@@ -1000,22 +1038,44 @@ function paintMoney(){
   const sub=t=>'<div class="muted" style="font-size:12px;font-weight:400">'+t+"</div>";
   $("monBody").innerHTML='<table class="sumt">'+
     R("Tiền mặt (cuối − đầu)",sg(c.diff))+
-    R("+ Tiền mua đồ",mk(c.v.buy))+
-    R("− Tiền nợ",mk(c.v.debt))+
+    (c.v.buy?R("+ Tiền mua đồ",sg(c.v.buy)):"")+
+    (c.v.debt?R("− Tiền nợ",sg(c.v.debt)):"")+
     R("+ Số dư TK QR"+sub("thu "+mk(c.x.g.qr.v)+" ("+c.x.g.qr.n+" đơn)"+(c.v.wq?" − rút "+mk(c.v.wq):"")+(c.v.adjQ?" "+sgn(c.v.adjQ)+" (cộng/trừ)":"")),sg(c.balQ))+
     R("+ Số dư TK SMS"+sub("đã ck "+mk(c.x.g.sms.v)+(c.v.ws?" − rút "+mk(c.v.ws):"")+(c.v.adjS?" "+sgn(c.v.adjS)+" (cộng/trừ)":"")),sg(c.balS))+
     (c.smsDue?R('<span style="color:#b42318">+ SMS chưa ck</span>'+sub(c.smsDueN+" đơn đã nhắn STK, khách chưa chuyển"),'<span style="color:#b42318">'+mk(c.smsDue)+"</span>"):"")+
-    R("Được hưởng",sg(c.net),"big")+"</table>"+
-    "";
+    '</table><div class="net"><span>Được hưởng</span>'+(counted(money)?"<b>"+sg(nearK(c.net))+"</b>":"<span>chưa đếm cuối ngày</span>")+"</div>";
 }
-Object.keys(MF).forEach(k=>{
+/* cộng/trừ TK QR, SMS: gõ một số → bấm Cộng / Trừ (hoặc Enter = Cộng) → thành một thẻ; người dùng thấy gõ dấu phẩy nhiều lần rất
+   khó. Vẫn lưu một chuỗi như trước ("165k+645k-50k") nên số đã nhập và máy khác đọc được bình thường. */
+const ADJ={adjQ:"mAq",adjS:"mAs"};
+const adjText=L=>L.map(v=>(v<0?"-":"+")+(v%1000?Math.abs(v)+"đ":Math.abs(v)/1000+"k")).join("").replace(/^\+/,"");
+function paintAdj(k){
+  const L=signedItems(money[k]),sum=L.reduce((a,v)=>a+v,0);
+  $(k+"T").textContent=L.length?sgn(sum):"";$(k+"T").classList.toggle("neg",sum<0);
+  $(k+"L").innerHTML=L.map((v,i)=>'<button data-rm="'+i+'"'+(v<0?' class="neg"':"")+' aria-label="Xóa khoản '+sgn(v)+'">'+sgn(v)+"<i>✕</i></button>").join("");
+}
+function setAdj(k,L){money[k]=adjText(L);store("ship_money",money);paintAdj(k);paintMoney()}
+function addAdj(k,neg){
+  const el=$(ADJ[k]),L=signedItems(el.value);
+  if(!L.length){if(el.value.trim())toast("Không đọc được số tiền này.");return}
+  el.value="";setAdj(k,signedItems(money[k]).concat(neg?L.map(v=>-v):L));
+}
+{
+  const kOf=e=>{const b=e.target.closest&&e.target.closest("[data-adj]");return b?b.dataset.adj:""};
+  /* bấm Cộng / Trừ mà không rời ô: bàn phím vẫn mở để gõ khoản kế tiếp */
+  $("adjBox").addEventListener("mousedown",e=>{if(e.target.closest&&e.target.closest("[data-sign]"))e.preventDefault()});
+  $("adjBox").addEventListener("click",e=>{
+    const k=kOf(e);if(!k)return;
+    const s=e.target.closest("[data-sign]"),r=e.target.closest("[data-rm]");
+    if(s){addAdj(k,s.dataset.sign==="-");$(ADJ[k]).focus()}
+    else if(r){const L=signedItems(money[k]);L.splice(+r.dataset.rm,1);setAdj(k,L)}
+  });
+  $("adjBox").addEventListener("keydown",e=>{const k=kOf(e);if(k&&e.key==="Enter"&&e.target.id===ADJ[k]){e.preventDefault();addAdj(k)}});
+  /* gõ xong quên bấm Cộng mà sang chỗ khác: tự cộng, không để mất */
+  $("adjBox").addEventListener("focusout",e=>{const k=kOf(e);if(k&&e.target.id===ADJ[k]&&signedItems(e.target.value).length)addAdj(k)});
+}
+Object.keys(MF).filter(k=>!ADJ[k]).forEach(k=>{
   $(MF[k]).addEventListener("input",e=>{money[k]=e.target.value;store("ship_money",money);paintMoney()});
-});
-/* nút ± đổi dấu ô cộng/trừ (bàn phím điện thoại khó gõ dấu trừ) */
-document.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{
-  const el=$(b.dataset.pm),k=Object.keys(MF).find(x=>MF[x]===b.dataset.pm),t=el.value.trim();
-  el.value=t.startsWith("-")||t.startsWith("−")?t.slice(1).trim():"-"+t.replace(/^\+\s*/,"");
-  money[k]=el.value;store("ship_money",money);paintMoney();
 });
 /* điền các ô ở tab 💰 theo dữ liệu hiện tại; đang gõ dở trong một ô thì không ghi đè ô đó (đồng bộ có thể vẽ lại bất cứ lúc nào) */
 function fillMoney(){
@@ -1024,7 +1084,7 @@ function fillMoney(){
   carryStart();
   paintCs();
   const put=(el,v)=>{if(el!==document.activeElement)el.value=v||""};
-  Object.keys(MF).forEach(k=>put($(MF[k]),money[k]));
+  Object.keys(MF).forEach(k=>ADJ[k]?paintAdj(k):put($(MF[k]),money[k]));
   document.querySelectorAll("[data-den]").forEach(el=>{const [side,d]=el.dataset.den.split(":");put(el,(money[side]||{})[d])});
   paintMoney();
 }
@@ -1348,22 +1408,22 @@ function sumText(x){
     L("Tiền ship",mk(x.ship)+(x.due.ship?" + "+mk(x.due.ship)+" chưa thu":""))]).concat(x.due.n?[L("Chưa thu ("+x.due.n+" đơn)",mk(x.due.v))]:[]).join("\n");
 }
 /* phần tổng kết nằm đầu bảng 💰 (gộp 📊 Tổng vào 💰 Tiền) */
+/* bỏ vài đồng lẻ của QR ở cả số âm: −39.994đ → −40k (mk chỉ bỏ lẻ được khi số dương, dư lẻ lên) */
+const nearK=v=>{const r=Math.round(v/1000)*1000;return Math.abs(v-r)<50?r:v};
 function paintSum(){
-  const x=summary(),R=(a,b,c)=>'<tr'+(c?' class="'+c+'"':"")+"><td>"+a+"</td><td>"+b+"</td></tr>";
-  const c=cashNow(),sg=n=>(n<0?"−":"")+mk(Math.abs(n)),sub=t=>'<div class="muted" style="font-size:12px;font-weight:400">'+t+"</div>";
-  $("sumBody").innerHTML='<table class="sumt cash">'+
-    R("💵 Tiền mặt đang có"+sub(c.parts),sg(c.now),"big")+
-    (denSum(money.ce)?R("Đếm cuối ngày"+sub(c.diffTxt+" so với tiền mặt đang có"),mk(c.end)):"")+
-    "</table>"+'<table class="sumt">'+
-    R("QR ("+x.g.qr.n+" đơn)",mk(x.g.qr.v))+
-    R("SMS ("+x.g.sms.n+" đơn)",mk(x.g.sms.v))+
-    R("Thu tiền mặt ("+x.g.tm.n+" đơn)",mk(x.g.tm.v))+
-    R("Tổng đã thu ("+x.cnt+" đơn)",mk(x.tot),"big")+
-    "</table>"+'<table class="sumt">'+
-    R("Trong đó tiền hàng",mk(x.goods))+
-    R("Tiền ship",mk(x.ship)+(x.due.ship?' <span style="color:#b42318;font-weight:600">+ '+mk(x.due.ship)+" chưa thu</span>":""))+
-    (x.due.n?R('<span style="color:#b42318">Chưa thu ('+x.due.n+" đơn)</span>",'<span style="color:#b42318">'+mk(x.due.v)+"</span>"):"")+
-    "</table>"+'<p class="muted" style="margin:0">QR tính cả 1đ lẻ. Đơn chưa thu không cộng vào tổng.</p>';
+  const x=summary(),c=cashNow(),sg=n=>(n<0?"−":"")+mk(Math.abs(n)),done=counted(money),net=calcMoney().net;
+  const T=(a,b,n,cl)=>'<div'+(cl?' class="'+cl+'"':"")+"><small>"+a+"</small><b>"+b+"</b><small>"+n+"</small></div>";
+  const big=n=>{const v=nearK(n),t=sg(v),cl=[v<0?"neg":"",t.length>8?"lg":""].filter(Boolean).join(" ");return "<b"+(cl?' class="'+cl+'"':"")+">"+t+"</b>"};
+  $("sumBody").innerHTML='<div class="hero"><div><small>💵 Tiền mặt đang có</small>'+big(c.now)+"</div>"+
+    "<div><small>💰 Được hưởng</small>"+(done?big(net):'<b class="no">chưa đếm</b>')+"</div></div>"+
+    '<p class="calc">Tiền mặt = '+c.parts+"</p>"+
+    (denSum(money.ce)?'<div class="cnt'+(c.end===c.now?" ok":"")+'"><span>Đếm cuối ngày <b>'+mk(c.end)+"</b></span><b>"+(c.end===c.now?"✓ khớp":c.diffTxt)+"</b></div>":"")+
+    '<div class="got"><span>Tổng đã thu ('+x.cnt+" đơn)</span><b>"+mk(x.tot)+"</b></div>"+
+    '<div class="tiles">'+T("QR",mk(x.g.qr.v),x.g.qr.n+" đơn")+T("SMS",mk(x.g.sms.v),x.g.sms.n+" đơn")+T("Thu tiền mặt",mk(x.g.tm.v),x.g.tm.n+" đơn")+"</div>"+
+    '<div class="tiles"><div><small>Trong đó hàng</small><b>'+mk(x.goods)+"</b></div>"+
+    "<div><small>Trong đó ship</small><b>"+mk(x.ship)+"</b>"+(x.due.ship?'<small class="red">+ '+mk(x.due.ship)+" chưa thu</small>":"")+"</div>"+
+    (x.due.n?T("Chưa thu",mk(x.due.v),x.due.n+" đơn","red"):"")+"</div>"+
+    '<p class="calc">QR tính cả 1đ lẻ. Đơn chưa thu không cộng vào tổng.</p>';
 }
 $("sumCopy").onclick=async()=>{
   const t=sumText(summary());

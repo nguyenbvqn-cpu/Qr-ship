@@ -22,6 +22,8 @@ function boot(st) {
   ctx.window = Object.assign({}, ctx); vm.createContext(ctx); vm.runInContext(code, ctx);
 }
 const ev = s => vm.runInContext(s, ctx);
+// ô cộng/trừ: xóa khoản cũ, gõ một số rồi Enter
+const adj = (k, id, v) => { ev("money." + k + "='';$('" + id + "')"); els[id].value = v; if (v) els.adjBox._h.keydown({ key: "Enter", preventDefault() {}, target: { id, value: v, closest: () => ({ dataset: { adj: k } }) } }); else ev("setAdj('" + k + "',[])") };
 const type = (id, v) => { els[id].value = v; els[id]._h.input({ target: els[id] }) };
 let fail = 0; const ok = (c, m) => { console.log((c ? "OK  " : "FAIL") + " " + m); if (!c) fail++ };
 
@@ -35,7 +37,7 @@ boot({ ship_orders: JSON.stringify(os) });
 els.btnMoney.onclick();
 const c0 = ev("calcMoney()");
 ok(c0.x.g.sms.v === 810000 && c0.smsDue === 335000, "0. dữ liệu: đã ck 810k, chưa ck 335k");
-type("mAs", "2700");
+adj("adjS", "mAs", "2700");
 const c = ev("calcMoney()");
 ok(c.balS === 3510000, "1. Số dư TK SMS = 810k + 2.700k = 3.510k (" + c.balS + ")");
 ok(c.net === c.diff + c.v.buy - c.v.debt + c.balQ + 3510000 + 335000, "1. Được hưởng vẫn cộng cả chưa ck 335k");
@@ -60,12 +62,12 @@ ok(m.indexOf("Số dư TK SMS") < m.indexOf("SMS chưa ck") && m.indexOf("SMS ch
   ev("render()");
   let L = els.tabSum.innerHTML;
   ok(L.includes('<b>Đã ck:</b> <span class="total" style="display:inline">810k</span> / 1.145k') && !L.includes("Số dư TK SMS"), "5. chưa gõ cộng/trừ: Đã ck 810k / 1.145k, không có dòng số dư");
-  els.btnMoney.onclick(); type("mAs", "2700");
+  els.btnMoney.onclick(); adj("adjS", "mAs", "2700");
   els.tabM.onclick();  // về tab SMS -> vẽ lại danh sách
   L = els.tabSum.innerHTML;
   ok(L.includes('<b>Số dư TK SMS:</b> <span class="total" style="display:inline">3.510k</span>') && L.includes("đã ck 810k +2.700k cộng/trừ (sửa ở 💰 Tổng tiền)"), "5. gõ +2700 rồi về tab SMS: hiện Số dư TK SMS 3.510k");
   ok(L.includes('<b>Đã ck:</b> <span class="total" style="display:inline">810k</span> / 1.145k'), "5. dòng Đã ck vẫn 810k / 1.145k (chỉ tính đơn)");
-  els.btnMoney.onclick(); type("mWs", "500k"); type("mAs", "");
+  els.btnMoney.onclick(); type("mWs", "500k"); adj("adjS", "mAs", "");
   els.tabM.onclick();
   L = els.tabSum.innerHTML;
   ok(L.includes('<span class="total" style="display:inline">310k</span>') && L.includes("đã ck 810k − rút 500k (sửa"), "5. chỉ rút 500k: số dư 310k, về tab SMS là cập nhật");
