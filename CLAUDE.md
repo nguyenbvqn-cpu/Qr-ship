@@ -26,10 +26,11 @@ Người dùng nói tiếng Việt, dùng chủ yếu trên điện thoại Andr
   là các tab. Chỉ ⚙ còn ở header. Ô gõ đơn `#inBox` ở đầu trang (bàn phím Android che thanh dưới), mở ra thì `#inBar` ẩn đi;
   `main` chừa 132px dưới cùng cho cụm nút.
 - Danh sách đơn xếp TỪ DƯỚI LÊN (người dùng yêu cầu, dễ thao tác): `tabIdx()` và HTML giữ thứ tự cũ, `#list` dùng
-  `column-reverse` nên đơn đầu nằm dưới cùng, đơn mới dán ở trên, đã thu lên trên cùng; thẻ tổng của tab nằm sát cụm nút,
+  `column-reverse` nên đơn đầu nằm dưới cùng, đơn mới dán ở trên, đã thu lên trên cùng; thẻ tổng của tab (`#tabSum`)
+  dính trên cùng dưới header (`.topbar`, người dùng yêu cầu vì chỉ để xem),
   ô dán biến động số dư dưới danh sách. Ít đơn thì vẫn dồn xuống đáy (`.gap`). ▲ = đưa lên trên màn hình = `moveOrder(i,1)`.
   Mở app / đổi tab thì cuộn xuống đáy (`toEnd`); `render()` giữ khoảng cách tới đáy trang (nội dung vẽ ở `paintList`).
-  "Xóa hết đơn" ở trên cùng (người dùng yêu cầu). Thanh ngày cũ `#dayBar` dính dưới header để luôn thấy "Về hôm nay".
+  "Xóa hết đơn" ở trên cùng (người dùng yêu cầu). Thanh ngày cũ `#dayBar` cũng nằm trong `.topbar` để luôn thấy "Về hôm nay".
 - Hiển thị tiền dùng `mk(v)` (dạng 100k, 3.965k; bỏ phần lẻ < 50đ). Chỉ màn hình QR cho khách hiện số chính xác.
 
 ## Nghiệp vụ (người dùng đã chốt)
@@ -68,8 +69,10 @@ Người dùng nói tiếng Việt, dùng chủ yếu trên điện thoại Andr
   "Alo" không chép. Mọi thông báo tắt khi rời app (`visibilitychange` hidden) hoặc khi chạm vào nó.
 - Tab SMS: dán biến động số dư → khớp theo SĐT hoặc tên người chuyển (chữ IN HOA), rồi theo số tiền; trùng số tiền thì cho chọn.
 - Dán đơn trùng (SĐT hoặc nội dung) → hỏi xác nhận. Thu QR xong → về tab Mới.
-- 💰 Tiền: đếm số tờ 500k…5k đầu/cuối ngày. Bảng đếm là lưới CSS (`.den`), ô nhập xếp trong mã theo CỘT để Enter/Tab
-  nhảy xuống dòng dưới cùng cột (người dùng yêu cầu); ô cuối cột thì đóng bàn phím. Được hưởng = (cuối − đầu) + mua đồ − nợ + số dư TK QR + số dư TK SMS
+- 💰 Tiền: đếm số tờ 500k…5k đầu/cuối ngày. Hai nút lớn Đầu ngày / Cuối ngày (kèm tổng) chọn cột, mỗi lần chỉ hiện
+  MỘT cột (người dùng thấy 2 cột ô cạnh nhau rối); mỗi dòng: mệnh giá, −, số tờ, +, thành tiền (`showDen`, `setDen`).
+  Đầu ngày có số rồi thì mở thẳng Cuối ngày; dưới bảng có dòng so với "Tiền mặt đang có" (`denChk`). Chạm vào ô là chọn sẵn
+  số cũ, gõ là thay. `paintMoney` cuộn bù để các dòng đứng yên khi phần tổng ở trên dài thêm (không thì chạm nhầm dòng). Được hưởng = (cuối − đầu) + mua đồ − nợ + số dư TK QR + số dư TK SMS
   + SMS chưa ck; số dư TK QR = QR đã thu − rút QR + cộng/trừ QR; số dư TK SMS = SMS đã ck − rút SMS + cộng/trừ SMS
   (đúng tiền thật trong TK; người dùng yêu cầu: đã ck 810k + cộng 2.700k phải ra 3.510k). "SMS chưa ck" là dòng đỏ
   riêng ngay dưới, vẫn cộng vào được hưởng (tổng không đổi so với trước).
@@ -83,10 +86,8 @@ Người dùng nói tiếng Việt, dùng chủ yếu trên điện thoại Andr
   tự cập nhật nếu sửa cuối ngày hôm trước, cho tới khi người dùng tự sửa cột đầu ngày (`csManual`).
   Sửa tay xong vẫn quay lại được (người dùng yêu cầu): nút `csBtn` "↺ Lấy lại số cuối ngày dd/mm (tổng)" về số tự lấy,
   rồi đổi thành "↩ Dùng lại số vừa nhập (tổng)" lấy lại số tự nhập (lưu ở `money.csMine`, cập nhật mỗi lần sửa cột đầu ngày).
-  Ô 5k cuối mỗi cột là "Xong" (`enterkeyhint="done"`): Enter đóng bàn phím, không nhảy sang cột khác.
-  Phím "Tiếp" Android KHÔNG gửi Enter: Chrome tự chọn ô kế theo vị trí trên màn hình (cuối ngày 500k → đầu ngày 200k,
-  người dùng báo lỗi trên máy thật). Sửa bằng `focusin` trên `#denBody`: ô mới khác cột ô vừa rời mà không do chạm tay
-  (`pointerdown/pointerup` trong 1 giây, hoặc phím Tab) → chuyển sang ô ngay dưới cùng cột ô vừa rời.
+  Enter / phím "Tiếp" xuống dòng dưới cùng cột, ô 5k là "Xong" (`enterkeyhint="done"`), không sang cột khác (người dùng
+  yêu cầu). Phím "Tiếp" Android KHÔNG gửi Enter mà Chrome tự chọn ô kế, nên cột kia phải `display:none`, không hiện 2 cột cạnh nhau.
 - 💰 dòng đầu tiên "💵 Tiền mặt đang có" (`cashNow`, người dùng yêu cầu: dòng "Tiền mặt (n đơn)" cộng đơn đã thu là sai
   với họ) = đầu ngày − tiền hàng MỌI đơn trong ngày (shipper trả tiền hàng trước, kể cả đơn chưa thu) + thu tiền mặt
   + rút − mua đồ + nợ. Có đếm cuối ngày thì thêm dòng "Đếm cuối ngày … chênh ±x / khớp". Dòng cũ đổi tên "Thu tiền mặt

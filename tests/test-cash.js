@@ -69,24 +69,29 @@ ok(c3.end === c3.now && m.net === 240000 + 360003 + 120000 + 120000 - 1000000, "
   boot({ ship_orders: JSON.stringify(os) });
   els.btnMoney.onclick();
   ok(els.sumBody.innerHTML.includes("<td>−760k</td>") && els.sumBody.innerHTML.includes("đầu ngày 0"), "5. chưa nhập đầu ngày: −760k, ghi rõ đầu ngày 0");
-  // bảng đếm tờ: ô nhập xếp theo cột để Enter/"Tiếp" trên Android nhảy xuống dòng dưới cùng cột
+  // bảng đếm tờ: 2 nhóm đầu ngày / cuối ngày, mỗi lần hiện một nhóm
   const order = [...els.denBody.innerHTML.matchAll(/data-den="([^"]+)"/g)].map(m => m[1]).join(" ");
   ok(order === "cs:500 cs:200 cs:100 cs:50 cs:20 cs:10 cs:5 ce:500 ce:200 ce:100 ce:50 ce:20 ce:10 ce:5", "6. ô đếm tờ xếp theo cột: " + order);
-  ok(/style="grid-row:2;grid-column:3" inputmode="numeric" enterkeyhint="next" data-den="ce:500"/.test(els.denBody.innerHTML), "6. ô cuối ngày 500k vẫn hiện ở dòng 500k, cột cuối ngày");
-  ok(typeof els.denBody._h.keydown === "function", "6. có xử lý phím Enter");
-  ok((els.denBody.innerHTML.match(/enterkeyhint="done"/g) || []).length === 2 && /enterkeyhint="done" data-den="cs:5"/.test(els.denBody.innerHTML) && /enterkeyhint="done" data-den="ce:5"/.test(els.denBody.innerHTML), "6. ô 5k cuối mỗi cột là \"Xong\", không nhảy sang cột khác");
-  // 7. phím "Tiếp" Android: Chrome tự chọn ô theo vị trí trên màn hình (cuối ngày 500k -> đầu ngày 200k)
+  ok((els.denBody.innerHTML.match(/enterkeyhint="done"/g) || []).length === 2 && /enterkeyhint="done" data-den="cs:5"/.test(els.denBody.innerHTML) && /enterkeyhint="done" data-den="ce:5"/.test(els.denBody.innerHTML), "6. ô 5k cuối mỗi nhóm là \"Xong\"");
+  // 7. chuyển nhóm, Enter, nút − / +
+  const inp = ["cs", "ce"].flatMap(s => [500, 200, 100, 50, 20, 10, 5].map(d => ({ dataset: { den: s + ":" + d }, value: "", focus() { focused = this.dataset.den }, blur() { focused = "blur" } })));
   let focused = "";
-  const inp = ["cs", "ce"].flatMap(s => [500, 200, 100, 50, 20, 10, 5].map(d => ({ dataset: { den: s + ":" + d }, focus() { focused = this.dataset.den } })));
-  const I = k => inp.find(x => x.dataset.den === k);
-  ctx.document.querySelectorAll = q => { const m = /data-den\^="(\w+):"/.exec(q); return m ? inp.filter(x => x.dataset.den.startsWith(m[1] + ":")) : inp };
-  els.denBody._h.focusin({ target: I("cs:200"), relatedTarget: I("ce:500") });
-  ok(focused === "ce:200", "7. Tiếp từ cuối ngày 500k (Chrome nhảy sang đầu ngày 200k) -> về cuối ngày 200k: " + focused);
-  focused = ""; els.denBody._h.focusin({ target: I("ce:500"), relatedTarget: I("cs:500") });
-  ok(focused === "cs:200", "7. Tiếp từ đầu ngày 500k -> đầu ngày 200k: " + focused);
-  focused = ""; els.denBody._h.focusin({ target: I("ce:100"), relatedTarget: I("ce:200") });
-  ok(focused === "", "7. đã cùng cột thì để nguyên");
-  focused = ""; els.denBody._h.pointerdown(); els.denBody._h.focusin({ target: I("cs:200"), relatedTarget: I("ce:500") });
-  ok(focused === "", "7. chạm tay sang cột kia thì để nguyên");
+  const I = k => inp.find(x => x.dataset.den === k), groups = ["cs", "ce"].map(g => Object.assign(mkEl(g), { dataset: { group: g } }));
+  ctx.document.querySelectorAll = q => { if (q === "[data-group]") return groups; const m = /data-den\^="(\w+):"/.exec(q); return m ? inp.filter(x => x.dataset.den.startsWith(m[1] + ":")) : q === "[data-den]" ? inp : [] };
+  ctx.document.querySelector = q => { const m = /^\[data-den="([^"]+)"\]$/.exec(q); return m ? I(m[1]) : mkEl("q") };
+  const shown = () => groups.filter(g => !g.classList.contains("hidden")).map(g => g.dataset.group).join();
+  els.btnMoney.onclick();
+  ok(shown() === "cs", "7. chưa có số đầu ngày: mở ra ở Đầu ngày");
+  const step = (k, n) => { const b = { dataset: { k, dstep: String(n) }, closest: () => b }; els.denBody._h.click({ target: b }) };
+  step("cs:500", 1); step("cs:500", 1); step("cs:200", -1);
+  ok(ev("money.cs[500]") === "2" && I("cs:500").value === "2" && !+ev("money.cs[200]||0"), "7. nút + hai lần: 500k × 2; nút − không xuống dưới 0");
+  ok(ev("money.csManual") === true && els.denS.textContent === "1.000k", "7. bấm + ở đầu ngày cũng tính là tự nhập; tổng trên nút Đầu ngày 1.000k");
+  els.btnMoney.onclick();
+  ok(shown() === "ce" && els.csBox.classList.contains("hidden"), "7. đầu ngày có số rồi: mở thẳng Cuối ngày");
+  els.denTabS.onclick(); ok(shown() === "cs" && !els.csBox.classList.contains("hidden"), "7. bấm nút Đầu ngày: hiện đầu ngày");
+  els.denTabE.onclick(); step("ce:500", 1);
+  ok(/^Tiền mặt đang có 240k → chênh \+260k$/.test(els.denChk.textContent), "7. dòng so tiền ngay dưới bảng đếm: " + els.denChk.textContent);
+  const enter = k => { focused = ""; els.denBody._h.keydown({ key: "Enter", target: I(k), preventDefault() {} }); return focused };
+  ok(enter("ce:500") === "ce:200" && enter("cs:500") === "cs:200" && enter("cs:5") === "blur" && enter("ce:5") === "blur", "7. Enter xuống dòng dưới cùng cột, ô cuối thì đóng bàn phím");
   console.log(fail ? fail + " lỗi" : "Tất cả OK"); process.exit(fail ? 1 : 0);
 })();

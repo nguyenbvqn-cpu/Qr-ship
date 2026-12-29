@@ -58,21 +58,21 @@ ok(m.indexOf("Số dư TK SMS") < m.indexOf("SMS chưa ck") && m.indexOf("SMS ch
   // 5. Tab SMS: "Đã ck" vẫn chỉ cộng đơn; có cộng/trừ thì thêm dòng Số dư TK SMS khớp 💰
   boot({ ship_orders: JSON.stringify(os), ship_tab: JSON.stringify("m") });
   ev("render()");
-  let L = els.list.innerHTML;
+  let L = els.tabSum.innerHTML;
   ok(L.includes('<b>Đã ck:</b> <span class="total" style="display:inline">810k</span> / 1.145k') && !L.includes("Số dư TK SMS"), "5. chưa gõ cộng/trừ: Đã ck 810k / 1.145k, không có dòng số dư");
   els.btnMoney.onclick(); type("mAs", "2700");
   els.monClose.onclick();  // đóng 💰 -> vẽ lại danh sách
-  L = els.list.innerHTML;
+  L = els.tabSum.innerHTML;
   ok(L.includes('<b>Số dư TK SMS:</b> <span class="total" style="display:inline">3.510k</span>') && L.includes("đã ck 810k +2.700k cộng/trừ (sửa ở 💰 Tổng tiền)"), "5. gõ +2700 rồi đóng 💰: tab SMS hiện Số dư TK SMS 3.510k");
   ok(L.includes('<b>Đã ck:</b> <span class="total" style="display:inline">810k</span> / 1.145k'), "5. dòng Đã ck vẫn 810k / 1.145k (chỉ tính đơn)");
   els.btnMoney.onclick(); type("mWs", "500k"); type("mAs", "");
   els.monOv._h.click({ target: { id: "monOv" } });  // chạm ra ngoài để đóng
-  L = els.list.innerHTML;
+  L = els.tabSum.innerHTML;
   ok(L.includes('<span class="total" style="display:inline">310k</span>') && L.includes("đã ck 810k − rút 500k (sửa"), "5. chỉ rút 500k: số dư 310k, chạm ngoài để đóng cũng cập nhật");
   els.btnMoney.onclick(); type("mWs", "1tr");
   els.monClose.onclick();
-  ok(els.list.innerHTML.includes('display:inline">−190k</span>'), "5. rút nhiều hơn đã ck: số dư âm −190k");
+  ok(els.tabSum.innerHTML.includes('display:inline">−190k</span>'), "5. rút nhiều hơn đã ck: số dư âm −190k");
   ev("setTab('q')");
-  ok(!els.list.innerHTML.includes("Số dư TK SMS"), "5. tab khác không có dòng này");
+  ok(!els.tabSum.innerHTML.includes("Số dư TK SMS"), "5. tab khác không có dòng này");
   console.log(fail ? fail + " lỗi" : "Tất cả OK"); process.exit(fail ? 1 : 0);
 })();

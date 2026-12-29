@@ -103,13 +103,19 @@ button.tm{background:#fff0d6;color:#8a4b00;font-weight:600}
 #dupOv .sheet{background:#fff;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:14px}
 #monOv{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:25;display:flex;align-items:flex-end;justify-content:center}
 #monOv .sheet{background:#fff;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:14px;max-height:92vh;overflow:auto}
-.den{display:grid;grid-template-columns:4.2em 1fr 1fr;gap:6px 8px;align-items:center;margin-top:8px;font-size:15px}
-.den .dh{font-size:13px;font-weight:600;text-align:center}
-.den .dh small{font-weight:400}
-.den .dl{font-weight:700}
-.den input{width:100%;text-align:center;font-size:17px;font-weight:600;padding:8px 4px}
-.den .dt{font-weight:700;color:#0b7a43;padding-top:2px;font-size:16px;text-align:center}
-.den .dt.dl{text-align:left}
+/* đếm tờ: mỗi lần chỉ hiện một cột (Đầu ngày / Cuối ngày), mỗi dòng: mệnh giá, −, số tờ, +, thành tiền */
+#monSheet{overflow-anchor:none}
+.dchk{min-height:1.4em}
+.dtabs{display:flex;gap:8px;margin-top:8px}
+.dtabs button{flex:1;padding:8px 6px;font-size:14px;line-height:1.35;border:2px solid transparent}
+.dtabs b{display:block;font-size:19px}
+.dtabs button.on{background:#d9f3e3;border-color:#0b7a43;color:#0b7a43}
+.den .dr{display:flex;align-items:center;gap:6px;margin-top:6px}
+.den .dl{flex:0 0 46px;font-weight:700;font-size:16px}
+.den .dr button{flex:0 0 46px;padding:9px 0;font-size:20px;font-weight:700;line-height:1.2}
+.den input{flex:1 1 0;min-width:0;text-align:center;font-size:19px;font-weight:700;padding:8px 2px}
+.den .da{flex:0 0 72px;text-align:right;font-weight:600;color:#0b7a43;font-size:15px}
+.dchk{margin:8px 0 0;font-size:14px;font-weight:600}
 .mrow{display:flex;align-items:center;gap:8px;margin-top:8px}
 .mrow label{flex:1;margin:0;font-size:15px;color:inherit}
 .mrow input{flex:0 0 46%;text-align:right;font-size:17px;font-weight:600}
@@ -148,7 +154,11 @@ button.tm{background:#fff0d6;color:#8a4b00;font-weight:600}
 #toast{position:fixed;left:8px;right:8px;top:8px;z-index:30;background:#16181d;color:#fff;border-radius:12px;padding:10px 12px;font-size:14px;white-space:pre-wrap;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #toast button,#toast a.btn{padding:8px 10px;font-size:14px}
 html.past header{background:#b45309}
-#dayBar{position:sticky;top:56px;z-index:6;display:flex;align-items:center;gap:8px}
+/* thanh ngày cũ + thẻ tổng của tab: dính dưới header, luôn thấy mà không chiếm chỗ bấm ở dưới (người dùng yêu cầu) */
+.topbar{position:sticky;top:48px;z-index:6;background:#f4f5f7;margin:-12px -12px 0;padding:10px 12px 0}
+.topbar .warn{margin-bottom:8px}
+.topbar .card{padding:8px 12px;margin-bottom:8px}
+#dayBar{display:flex;align-items:center;gap:8px}
 #dayBar span{flex:1;font-weight:600}
 #dayBar button{flex:0 0 auto;padding:9px 12px}
 #lock{display:none}
@@ -175,7 +185,6 @@ if(!hasToken())document.documentElement.classList.add("locked");
   <div class="hb"><button id="btnCfg" aria-label="Cài đặt">⚙</button></div>
 </header>
 <main>
-  <div id="dayBar" class="warn hidden"><span id="dayBarTxt"></span><button class="primary" id="dayBack">Về hôm nay</button></div>
   <div id="libWarn" class="warn hidden">Chưa tải được thư viện tạo QR. Hãy bật mạng và tải lại trang.</div>
 
   <section id="cfg" class="card hidden">
@@ -221,6 +230,10 @@ if(!hasToken())document.documentElement.classList.add("locked");
   <div class="tabs"><button id="tabN" class="tab on">Mới</button><button id="tabQ" class="tab">QR</button><button id="tabM" class="tab">SMS</button><button id="tabT" class="tab">TM</button></div>
   </div>
 
+  <div class="topbar">
+    <div id="dayBar" class="warn hidden"><span id="dayBarTxt"></span><button class="primary" id="dayBack">Về hôm nay</button></div>
+    <div id="tabSum"></div>
+  </div>
   <button class="danger big hidden" id="clearAll">Xóa hết đơn hôm nay</button>
   <div class="gap"></div>
 
@@ -257,13 +270,18 @@ if(!hasToken())document.documentElement.classList.add("locked");
   <div class="row" style="flex-wrap:wrap"><button class="danger big" id="dupAll">Vẫn thêm</button><button class="primary big" id="dupSkip">Bỏ đơn trùng</button></div>
   <button class="big" id="dupCancel">Hủy</button>
 </div></div>
-<div id="monOv" class="hidden"><div class="sheet">
+<div id="monOv" class="hidden"><div class="sheet" id="monSheet">
   <div class="row shd" style="align-items:center"><b style="font-size:18px" id="monTitle">Tổng kết hôm nay</b><button id="monClose" style="flex:0 0 auto">✕</button></div>
   <div id="sumBody"></div>
-  <b class="msec">💵 Tiền được hưởng</b>
+  <b class="msec">🧮 Đếm tiền mặt (số tờ)</b>
+  <div class="dtabs" id="denTabs"><button id="denTabS" data-side="cs">Đầu ngày<b id="denS">0</b></button><button id="denTabE" data-side="ce">Cuối ngày<b id="denE">0</b></button></div>
   <div class="den" id="denBody"></div>
-  <p class="muted" id="csHint" style="margin:4px 0 0"></p>
-  <button id="csBtn" class="hidden" style="margin-top:6px;width:100%"></button>
+  <div id="csBox">
+    <p class="muted" id="csHint" style="margin:6px 0 0"></p>
+    <button id="csBtn" class="hidden" style="margin-top:6px;width:100%"></button>
+  </div>
+  <p class="dchk" id="denChk"></p>
+  <b class="msec">✎ Nợ, mua đồ, cộng/trừ, rút</b>
   <div class="mrow"><label>Tiền nợ</label><input id="mDebt" inputmode="text" placeholder="0"></div>
   <div class="mrow"><label>Tiền bỏ ra mua đồ</label><input id="mBuy" inputmode="text" placeholder="vd 300,150"></div>
   <div class="mrow"><label>Cộng/trừ TK QR</label><button class="pm" data-pm="mAq">±</button><input id="mAq" inputmode="text" placeholder="vd 165,645"></div>
@@ -273,8 +291,8 @@ if(!hasToken())document.documentElement.classList.add("locked");
     <div class="mrow"><label>Rút từ tài khoản QR</label><input id="mWq" inputmode="text" placeholder="0"></div>
     <div class="mrow"><label>Rút từ tài khoản SMS</label><input id="mWs" inputmode="text" placeholder="0"></div>
   </div>
-  <p class="muted" style="margin:6px 0 0">Gõ được 500k, 1tr2, 1.200.000. Cộng nhiều khoản: 300k+150k hoặc dấu phẩy
-    (165,645 = 165k + 645k). Ô cộng/trừ: bấm ± để thành số âm.</p>
+  <p class="muted" style="margin:6px 0 0">Gõ nhiều khoản: 300k+150k hoặc 165,645. Bấm ± để thành số âm.</p>
+  <b class="msec">💵 Tiền được hưởng</b>
   <div id="monBody"></div>
   <div class="row"><button class="primary big" id="sumCopy">Sao chép tổng</button><button class="primary big" id="monCopy">Sao chép tiền</button></div>
 </div></div>
@@ -666,11 +684,12 @@ function paintList(){
   $("confBox").classList.toggle("hidden",tab!=="m");
   $("clearAll").classList.toggle("hidden",!orders.length);
   const items=tabIdx().map(i=>[orders[i],i]);
+  $("tabSum").innerHTML=items.length?tabSummary(items):"";
   if(!items.length){
     const msg={n:"Chưa có đơn mới. Bấm Dán đơn ở dưới để thêm.",q:"Chưa có đơn nào ở tab QR. Bấm “Hiện QR” ở một đơn để chuyển sang đây.",m:"Chưa có đơn nào ở tab SMS. Bấm “Nhắn STK” ở một đơn để chuyển sang đây.",t:"Chưa có đơn thu tiền mặt. Bấm “Đã thu TM” ở một đơn để chuyển sang đây."}[tab];
     $("list").innerHTML='<div class="card muted">'+msg+"</div>";return;
   }
-  $("list").innerHTML=tabSummary(items)+items.map(([o,i],k)=>{
+  $("list").innerHTML=items.map(([o,i],k)=>{
     const st=stageOf(o),open=editing.has(o.id)||!o.phone;
     const B=(a,t,c)=>'<button'+(c?' class="'+c+'"':"")+' data-a="'+a+'">'+t+"</button>";
     const S=(t,a,c)=>'<a class="btn '+(c||"blue")+'" data-a="'+a+'" href="'+(o.phone?esc(smsHref(o,a==="resend"?REMIND:"")):"#")+'">'+t+"</a>";
@@ -865,46 +884,49 @@ function parseSigned(t){
 }
 const sgn=n=>(n<0?"−":"+")+mk(Math.abs(n));
 const DENOMS=[500,200,100,50,20,10,5];
-/* Bảng đếm tờ là lưới; ô nhập xếp trong mã theo CỘT (hết cột đầu ngày rồi tới cột cuối ngày) để Enter/Tab đi xuống
-   dòng dưới cùng cột (người dùng yêu cầu); vị trí hiển thị đặt bằng grid-row/column. Phím "Tiếp" Android: xem focusin */
+/* Bảng đếm tờ: 2 nhóm dòng cs (đầu ngày) và ce (cuối ngày), mỗi lần chỉ hiện một nhóm (người dùng thấy 2 cột cạnh nhau rối).
+   Nhóm kia display:none nên phím "Tiếp" của Android luôn xuống dòng dưới cùng cột (người dùng yêu cầu).
+   Ô cuối (5k) là "Xong" (enterkeyhint="done"), đóng bàn phím */
+let denSide="ce";
 {
-  const at=(r,c)=>' style="grid-row:'+r+';grid-column:'+c+'"';
-  const col=(side,c)=>DENOMS.map((d,i)=>'<input'+at(i+2,c)+' inputmode="numeric" enterkeyhint="'+(i<DENOMS.length-1?"next":"done")+'" data-den="'+side+":"+d+'" placeholder="0">').join("");
-  $("denBody").innerHTML='<div class="dh"'+at(1,1)+'>Mệnh giá</div><div class="dh"'+at(1,2)+'>Đầu ngày<br><small>số tờ</small></div><div class="dh"'+at(1,3)+'>Cuối ngày<br><small>số tờ</small></div>'+
-    DENOMS.map((d,i)=>'<div class="dl"'+at(i+2,1)+'>'+d+'k</div>').join("")+col("cs",2)+col("ce",3)+
-    '<div class="dt dl"'+at(9,1)+'>Tổng</div><div class="dt" id="denS"'+at(9,2)+'>0</div><div class="dt" id="denE"'+at(9,3)+'>0</div>';
+  const row=(side,d,i)=>{const k=side+":"+d;return '<div class="dr"><span class="dl">'+d+'k</span><button data-dstep="-1" data-k="'+k+'" tabindex="-1" aria-label="Bớt 1 tờ '+d+'k">−</button>'+
+    '<input inputmode="numeric" enterkeyhint="'+(i<DENOMS.length-1?"next":"done")+'" data-den="'+k+'" placeholder="0" aria-label="Số tờ '+d+'k">'+
+    '<button data-dstep="1" data-k="'+k+'" tabindex="-1" aria-label="Thêm 1 tờ '+d+'k">+</button><span class="da" data-amt="'+k+'"></span></div>'};
+  $("denBody").innerHTML=["cs","ce"].map(side=>'<div data-group="'+side+'">'+DENOMS.map((d,i)=>row(side,d,i)).join("")+"</div>").join("");
 }
-/* Enter: xuống dòng dưới cùng cột. Ô cuối cột (5k) không sang cột khác (người dùng yêu cầu): phím là "Xong"
-   (enterkeyhint="done") và đóng bàn phím */
+function showDen(side){
+  denSide=side;
+  document.querySelectorAll("[data-group]").forEach(g=>g.classList.toggle("hidden",g.dataset.group!==side));
+  $("denTabS").classList.toggle("on",side==="cs");$("denTabE").classList.toggle("on",side==="ce");
+  $("csBox").classList.toggle("hidden",side!=="cs");$("denChk").classList.toggle("hidden",side!=="ce");
+}
+$("denTabS").onclick=()=>showDen("cs");
+$("denTabE").onclick=()=>showDen("ce");
 $("denBody").addEventListener("keydown",e=>{
-  if(e.key==="Tab")denTap=Date.now();
   if(e.key!=="Enter"||!e.target.dataset.den)return;
   e.preventDefault();
-  const all=[...document.querySelectorAll("[data-den]")],nx=all[all.indexOf(e.target)+1];
-  if(nx&&nx.dataset.den.split(":")[0]===e.target.dataset.den.split(":")[0])nx.focus();else e.target.blur();
+  const all=[...document.querySelectorAll('[data-den^="'+e.target.dataset.den.split(":")[0]+':"]')],nx=all[all.indexOf(e.target)+1];
+  if(nx)nx.focus();else e.target.blur();
 });
-/* Phím "Tiếp" của bàn phím Android không gửi Enter: Chrome tự chuyển ô theo vị trí trên màn hình (trái→phải rồi
-   xuống dòng), nên từ ô cuối ngày 500k nó nhảy sang ô đầu ngày 200k. Ô mới được chọn không do chạm tay (hay phím Tab)
-   mà khác cột với ô vừa rời -> chuyển sang ô ngay dưới, cùng cột với ô vừa rời (người dùng yêu cầu) */
-let denTap=0,denFix=false;
-$("denBody").addEventListener("pointerdown",()=>{denTap=Date.now()});
-$("denBody").addEventListener("pointerup",()=>{denTap=Date.now()});
-$("denBody").addEventListener("focusin",e=>{
-  const to=e.target,from=e.relatedTarget,side=k=>k.split(":")[0];
-  if(denFix||Date.now()-denTap<1000||!to.dataset||!to.dataset.den||!from||!from.dataset||!from.dataset.den)return;
-  if(side(to.dataset.den)===side(from.dataset.den))return;
-  const all=[...document.querySelectorAll('[data-den^="'+side(from.dataset.den)+':"]')],nx=all[all.indexOf(from)+1];
-  if(!nx)return;
-  denFix=true;try{nx.focus()}finally{denFix=false}
+/* chọn sẵn số cũ khi vào ô: gõ là thay luôn, không bị nối thành 23 */
+$("denBody").addEventListener("focusin",e=>{if(e.target.dataset.den&&e.target.select)e.target.select()});
+$("denBody").addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("[data-dstep]");if(!b)return;
+  const [side,d]=b.dataset.k.split(":"),n=Math.max(0,(parseInt((money[side]||{})[d],10)||0)+(+b.dataset.dstep)),v=n?String(n):"";
+  const el=document.querySelector('[data-den="'+b.dataset.k+'"]');if(el)el.value=v;
+  setDen(side,d,v);
 });
 const denSum=o=>DENOMS.reduce((a,d)=>a+(parseInt((o||{})[d],10)||0)*d*1000,0);
-$("denBody").addEventListener("input",e=>{
-  const k=e.target.dataset.den;if(!k)return;const [side,d]=k.split(":");
-  money[side]=money[side]||{};money[side][d]=e.target.value.replace(/\D/g,"");
+function setDen(side,d,v){
+  money[side]=money[side]||{};money[side][d]=v;
   /* tự sửa đầu ngày: thôi lấy tự động; nhớ số vừa nhập (csMine) để quay lại được sau khi bấm "Lấy lại số hôm qua" */
   if(side==="cs"){money.csManual=true;delete money.csFrom;money.csMine=Object.assign({},money.cs)}
   store("ship_money",money);paintMoney();
   if(side==="cs")paintCs();
+}
+$("denBody").addEventListener("input",e=>{
+  const k=e.target.dataset.den;if(!k)return;const [side,d]=k.split(":");
+  setDen(side,d,e.target.value.replace(/\D/g,""));
 });
 /* Đầu ngày: chuyển qua lại giữa số tự lấy từ cuối ngày trước và số người dùng vừa nhập (người dùng yêu cầu) */
 const csSame=(a,b)=>DENOMS.every(d=>(+((a||{})[d])||0)===(+((b||{})[d])||0));
@@ -951,8 +973,14 @@ function calcMoney(list,m){
   return{x,v,diff,net,smsDue,smsDueN:sw.length,balQ,balS};
 }
 function paintMoney(){
+  /* phần tổng ở trên có thể dài thêm (dòng "Đếm cuối ngày" hiện ra khi gõ số đầu tiên): cuộn bù để các ô đang nhập
+     đứng yên, không thì lần chạm kế tiếp trúng nhầm dòng */
+  const sh=$("monSheet"),at=$("denTabs"),pos=()=>at.getBoundingClientRect?at.getBoundingClientRect().top:0,y0=pos();
   paintSum();  /* "Tiền mặt đang có" ở đầu bảng đổi theo số tờ, rút, mua đồ, nợ */
+  const dy=pos()-y0;if(dy)sh.scrollTop+=dy;
   const c0=calcMoney();$("denS").textContent=mk(c0.v.start);$("denE").textContent=mk(c0.v.end);
+  document.querySelectorAll("[data-amt]").forEach(el=>{const [side,d]=el.dataset.amt.split(":"),n=parseInt((money[side]||{})[d],10)||0;el.textContent=n?mk(n*d*1000):""});
+  {const k=cashNow(),ok=k.end===k.now;$("denChk").textContent=k.end?(ok?"✓ Khớp với tiền mặt đang có":"Tiền mặt đang có "+(k.now<0?"−":"")+mk(Math.abs(k.now))+" → "+k.diffTxt):"";$("denChk").style.color=ok?"#0b7a43":"#b42318"}
   const c=c0,R=(a,b,st)=>"<tr"+(st?' class="'+st+'"':"")+"><td>"+a+"</td><td>"+b+"</td></tr>",sg=n=>(n<0?"−":"")+mk(Math.abs(n));
   const sub=t=>'<div class="muted" style="font-size:12px;font-weight:400">'+t+"</div>";
   $("monBody").innerHTML='<table class="sumt">'+
@@ -982,6 +1010,7 @@ $("btnMoney").onclick=()=>{
   Object.keys(MF).forEach(k=>$(MF[k]).value=money[k]||"");
   document.querySelectorAll("[data-den]").forEach(el=>{const [side,d]=el.dataset.den.split(":");el.value=((money[side]||{})[d])||""});
   $("wdBox").classList.toggle("hidden",!(money.wq||money.ws));
+  showDen(denSum(money.cs)?"ce":"cs");  /* đầu ngày có số rồi (tự lấy từ hôm trước) thì vào thẳng cuối ngày */
   paintMoney();$("monOv").classList.remove("hidden");
 };
 /* đóng 💰 thì vẽ lại danh sách (thẻ tab SMS có số dư TK SMS theo ô cộng/trừ, rút) */
